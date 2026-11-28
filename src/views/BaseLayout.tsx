@@ -102,12 +102,12 @@ export function BaseLayout({
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         {/* Google Analytics (gtag.js) — id kept exactly */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=G-QL2811J7YS"></script>
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-8YSBYTKGMR"></script>
         <script dangerouslySetInnerHTML={{ __html: `
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());
-          gtag('config', 'G-QL2811J7YS');
+          gtag('config', 'G-8YSBYTKGMR');
         ` }}></script>
         <title>{title}</title>
         <meta name="description" content={description} />
