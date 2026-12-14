@@ -151,6 +151,8 @@ export function BaseLayout({
         {graph.length > 0 && (
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson({ '@context': 'https://schema.org', '@graph': graph }) }}></script>
         )}
+        {/* Live visitors and the Install app option: lumora-live answers /_live/* on this host (shared/live). */}
+        <script src="/_live/l.js" async></script>
       </head>
       <body class={chrome === 'map' ? 'v-map' : 'v-sheet'}>
         {chrome === 'map' ? (
