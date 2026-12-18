@@ -153,6 +153,8 @@ export function BaseLayout({
         )}
         {/* Live visitors and the Install app option: lumora-live answers /_live/* on this host (shared/live). */}
         <script src="/_live/l.js" async></script>
+        {/* Live visitors on Analytics Map Live (its live tag, the line from its Websites page). */}
+        <script src="https://analyticsmaplive.com/l/AdYnNSHFBl_J74qn.eXJCtq1zz2ilcW7R.js" async></script>
       </head>
       <body class={chrome === 'map' ? 'v-map' : 'v-sheet'}>
         {chrome === 'map' ? (
