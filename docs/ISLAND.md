@@ -155,7 +155,7 @@ curve across the collapse, never the raw numbers side by side.
 
 ## 6. Cost / budget
 
-- **Since 2026-12-23 the models cost money, with a hard cap** (`src/core/gateway.ts`): `ISLAND_DAILY_USD` a UTC day
+- **Since 2026-12-22 the models cost money, with a hard cap** (`src/core/gateway.ts`): `ISLAND_DAILY_USD` a UTC day
   at list price, spread over the day, so the island moves whenever it is behind the clock instead of using everything
   by breakfast. Before 2026-12-06 it was NVIDIA's free tier only; that key was then refused on every model.
 - Every call names one exact model. The gateway answers with that model, with an error, or with "resting" when it has

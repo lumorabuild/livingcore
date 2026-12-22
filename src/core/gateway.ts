@@ -1,6 +1,6 @@
 // The island's own models, asked through Lumora Build's internal AI gateway (service binding AGENT_CORE).
 //
-// WHY (2026-12-23): NVIDIA's free tier refused this project's key from 2026-12-06 and the island was silent for 17 days.
+// WHY (2026-12-22): NVIDIA's free tier refused this project's key from 2026-12-06 and the island was silent for 17 days.
 // Since then Kevin speaks through Claude and Jenny through Qwen. These calls cost money, so there is a hard budget:
 //   • ISLAND_DAILY_USD (wrangler.jsonc) is the most one UTC day may cost, and it is spread over the day (allowedNow):
 //     the old token budget was gone after seven hours and the island stood still for the other seventeen.
@@ -13,7 +13,7 @@
 import type { NvidiaChatMessage, NvidiaChatResult, NvidiaModelInfo } from './nvidia';
 
 export interface GatewayModel extends NvidiaModelInfo {
-  /** List price in dollars per million tokens (2026-12-23), what the daily budget counts. */
+  /** List price in dollars per million tokens (2026-12-22), what the daily budget counts. */
   price: { input: number; output: number };
 }
 
@@ -21,12 +21,12 @@ export const GATEWAY_MODELS = {
   'claude-haiku': {
     id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', family: 'anthropic', goodTemp: 0.85, maxTokens: 1024, status: 'ok',
     price: { input: 0.1, output: 0.5 },
-    notes: 'Kevin, the narrator and the chapter since 2026-12-23.',
+    notes: 'Kevin, the narrator and the chapter since 2026-12-22.',
   },
   'qwen-flash': {
     id: 'qwen3.6-flash', label: 'Qwen 3.6 Flash', family: 'qwen', goodTemp: 0.85, maxTokens: 1024, status: 'ok',
     price: { input: 0.25, output: 1.5 },
-    notes: 'Jenny since 2026-12-23.',
+    notes: 'Jenny since 2026-12-22.',
   },
   'deepseek-flash': {
     id: 'deepseek-v4.1-flash', label: 'DeepSeek V4.1 Flash', family: 'deepseek', goodTemp: 0.8, maxTokens: 1024, status: 'ok',

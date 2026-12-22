@@ -8,7 +8,7 @@
 // down she is silent; Kevin's never answers for her.
 //
 // Until 2026-12-06 these were NVIDIA's free models (src/core/nvidia.ts); since
-// 2026-12-23 they are the ones in src/core/gateway.ts. Every turn records the
+// 2026-12-22 they are the ones in src/core/gateway.ts. Every turn records the
 // model that really spoke.
 // ─────────────────────────────────────────────────────────────────────────────
 

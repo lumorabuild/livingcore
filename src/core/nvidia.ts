@@ -1,4 +1,4 @@
-// ⚠️ SINCE 2026-12-23 THE ISLAND'S OWN MODELS ARE IN src/core/gateway.ts, NOT HERE. NVIDIA refused this project's key from
+// ⚠️ SINCE 2026-12-22 THE ISLAND'S OWN MODELS ARE IN src/core/gateway.ts, NOT HERE. NVIDIA refused this project's key from
 // 2026-12-06 (HTTP 403 on every model). This file keeps the chain itself (nvidiaChatChain), donated models, and the old
 // registry, which a chain in src/world/models.ts can name again. What it says below about free models was true until then.
 //

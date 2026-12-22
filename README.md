@@ -24,7 +24,7 @@ turn them into the same voice again.
 
 ## The two of them
 
-Four separate model chains (`src/world/models.ts`), since 2026-12-23:
+Four separate model chains (`src/world/models.ts`), since 2026-12-22:
 
 | chain | primary → fallback |
 |---|---|
@@ -38,7 +38,7 @@ is silent.
 
 **What changed, for anyone using the dataset:** until 2026-12-06 all four chains ran on NVIDIA's free developer tier
 (Kevin mostly `nemotron-3-ultra`, Jenny mostly `laguna-xs`). It then refused the key, and the island was silent until
-2026-12-23. Every turn records the model that really spoke, so the two periods can be told apart.
+2026-12-22. Every turn records the model that really spoke, so the two periods can be told apart.
 
 **Budget:** the models are asked through Lumora Build's internal gateway (`src/core/gateway.ts`), at most
 `ISLAND_DAILY_USD` a UTC day, spread over the day. When it is ahead of the clock the island waits; `/health` shows

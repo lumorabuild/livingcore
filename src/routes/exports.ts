@@ -417,8 +417,8 @@ exportsApp.get('/meta.json', async (c) => {
       // Which models could speak when. dialogue.jsonl names the one that did, on every turn.
       history: [
         { from: '2026-09-25', to: '2026-12-06', provider: "NVIDIA's free developer tier", registry: NVIDIA_MODELS, registry_verified_on: REGISTRY_VERIFIED_ON },
-        { from: '2026-12-06', to: '2026-12-23', provider: null, note: 'silent: the free tier refused the key (HTTP 403 on every model)' },
-        { from: '2026-12-23', to: null, provider: "Anthropic (Kevin, narrator, chapter) and Alibaba Cloud (Jenny, fallbacks), through Lumora Build's gateway", registry: GATEWAY_MODELS },
+        { from: '2026-12-06', to: '2026-12-22', provider: null, note: 'silent: the free tier refused the key (HTTP 403 on every model)' },
+        { from: '2026-12-22', to: null, provider: "Anthropic (Kevin, narrator, chapter) and Alibaba Cloud (Jenny, fallbacks), through Lumora Build's gateway", registry: GATEWAY_MODELS },
       ],
       daily_budget: 'a fixed amount a UTC day, spread over the day (src/core/gateway.ts); when it is used up the island waits, and /health says why',
       dead_model_memory: 'a model that answers 404/410 is skipped for 12h per src/world/store.ts#getGoneModels/markGone — never treated as permanently gone, and never allowed to silence a whole chain if every model in it is currently marked gone',

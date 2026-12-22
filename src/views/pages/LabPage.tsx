@@ -202,7 +202,7 @@ export function LabPage({ data, tint }: { data: LabPageData; tint?: Tint }) {
         <div class="section">
           <div class="section-head"><h2>Model chains &amp; dead-model memory</h2></div>
           <p class="chart-note">Kevin and Jenny are on different model families and share no model, so one outage can't turn them into the same voice.</p>
-          <p class="chart-note">Changed on 2026-12-23: until 2026-12-06 all four ran on free models hosted by NVIDIA. That access ended and the island was silent for 17 days. Compare days before and after with care; every turn in the dataset names the model that spoke.</p>
+          <p class="chart-note">Changed on 2026-12-22: until 2026-12-06 all four ran on free models hosted by NVIDIA. That access ended and the island was silent for 17 days. Compare days before and after with care; every turn in the dataset names the model that spoke.</p>
           <div class="chain-list">
             <ChainRow label="Kevin" chain={KEVIN_CHAIN} gone={goneModels} />
             <ChainRow label="Jenny" chain={JENNY_CHAIN} gone={goneModels} />

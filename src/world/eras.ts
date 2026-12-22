@@ -80,8 +80,8 @@ export const ERAS: Era[] = [
       'written once, the first time the world is created.',
     models:
       'to 2026-12-06: free NVIDIA-hosted models (Kevin nvidia/nemotron-3-ultra-550b-a55b, Jenny google/gemma-4-31b-it, ' +
-      'both often poolside/laguna-xs-2.1) — 2026-12-06 to 2026-12-23: silent, the free tier refused the key — ' +
-      'from 2026-12-23: Kevin claude-haiku-5-5, Jenny qwen3.6-flash. Now in src/world/models.ts: KEVIN_CHAIN / JENNY_CHAIN (dialogue) · NARRATOR_CHAIN (adjudication) · CHAPTER_CHAIN (the daily chapter)',
+      'both often poolside/laguna-xs-2.1) — 2026-12-06 to 2026-12-22: silent, the free tier refused the key — ' +
+      'from 2026-12-22: Kevin claude-haiku-5-5, Jenny qwen3.6-flash. Now in src/world/models.ts: KEVIN_CHAIN / JENNY_CHAIN (dialogue) · NARRATOR_CHAIN (adjudication) · CHAPTER_CHAIN (the daily chapter)',
   },
 ];
 
