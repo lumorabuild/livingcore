@@ -306,6 +306,22 @@ export async function bumpDailyUsage(db: D1Database, tokens: number): Promise<vo
   ]);
 }
 
+/** Dollars the island's own models cost today, in millionths so that adding them stays exact. */
+export async function bumpDailySpend(db: D1Database, usd: number): Promise<void> {
+  const micro = Math.round(usd * 1e6);
+  if (!(micro > 0)) return;
+  await db.prepare(
+    `INSERT INTO system_state (key, value, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = CAST(CAST(value AS INTEGER) + ? AS TEXT), updated_at = excluded.updated_at`
+  ).bind(`ai_microusd_${new Date().toISOString().slice(0, 10)}`, String(micro), nowLegacy(), micro).run();
+}
+
+export async function getDailySpend(db: D1Database): Promise<number> {
+  const row = await db.prepare('SELECT value FROM system_state WHERE key = ?')
+    .bind(`ai_microusd_${new Date().toISOString().slice(0, 10)}`).first<{ value: string }>();
+  return (parseInt(row?.value || '0') || 0) / 1e6;
+}
+
 export async function getDailyUsage(db: D1Database): Promise<{ messages: number; tokens: number }> {
   const today = new Date().toISOString().slice(0, 10);
   const rows = await db.prepare(`SELECT key, value FROM system_state WHERE key IN (?, ?)`)

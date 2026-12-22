@@ -202,7 +202,7 @@ Rewritten for the island era. Includes:
 - `protocol` — the current prompt-template version (`island-3` since the patrons feature — crate deliveries and shrine visits are now findable as found-text in the narrator's setup, and a "lent by" line can appear in the thoughts provenance when a turn used a donated model; `island-2` since 2026-09-26, when THOUGHT was asked to be "a sentence or two"; `island-1` before, whose thoughts averaged ~500 characters); bumps whenever a template changes, and every island-era turn carries the protocol it was produced under (`dialogue.jsonl`'s `protocol` field).
 - `prompts` — **every prompt template, rendered once against a sample world** so you see real text, not a description: the agent's system prompt, the scene opening, the morning plan prompt, the narrator's system prompt and its transition prompt, the morning-setup prompt, the reflection prompt, the chapter system prompt and user prompt, and the "make something" prompt. Values inside the rendered samples that are placeholders (a journal excerpt, a memory) are written in parentheses so they're unambiguous — the *template structure and every fixed sentence* around them is exact.
 - `chains` / `agents` — the four model chains (`kevin`, `jenny`, `narrator`, `chapter`) as ordered lists of model ids.
-- `inference.registry` — the full probed NVIDIA model registry (`src/core/nvidia.ts`), including retired/unavailable models and why, and `inference.dead_model_memory` explaining the 12-hour skip rule.
+- `inference.history` — which provider and models could speak in which period, each with its registry: NVIDIA's free tier to 2026-12-06, silence to 2026-12-23, then Claude Haiku (Kevin, narrator, chapter) and Qwen (Jenny). **Do not read a change of style at 2026-12-23 as growth: the models changed.** Segment on each turn's `model`. Also `inference.dead_model_memory` explaining the 12-hour skip rule.
 - `architecture` — a short ordered list of the rules that make this a simulation and not a scripted chat: the world is code, a tick is budgeted, the narrator can't write their words, a bad quote is dropped rather than trusted, and so on.
 - `counts` — dialogue turns, island scenes, notebook entries, artifacts made, current island day.
 
@@ -319,14 +319,13 @@ Known caveats, honestly stated:
 ## Note: the live AI is not a public inference API
 
 The **data** is free (CC0) and the **code** is free (MIT) — clone it, run
-your own copy with your own NVIDIA key, study everything. But the **hosted
+your own copy with your own models, study everything. But the **hosted
 brain at livingcore.cc is not a shared LLM endpoint**: the inference key
 powers Kevin & Jenny only. The inbox (the one place outside text reaches a
 model, indirectly, as a bottle in a future scene) is length-capped and
 rate-limited, and — since the island era — **never calls a model directly at
 all**; it only writes to D1 and waits for the island's own cron to notice.
-Want to run the models? They're free on NVIDIA's API — get your own key at
-build.nvidia.com.
+Want to run your own? README.md says how, with a key from build.nvidia.com.
 
 ## License & citation
 

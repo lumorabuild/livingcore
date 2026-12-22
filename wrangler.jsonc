@@ -56,8 +56,14 @@
   // one-time remote write to `lumora-id-db`, not something this repo can do.
   "services": [
     { "binding": "AUTH_SERVICE", "service": "id" },
-    { "binding": "COIN", "service": "coin" }
+    { "binding": "COIN", "service": "coin" },
+    // Every one of the island's own model calls goes through here (src/core/gateway.ts).
+    { "binding": "AGENT_CORE", "service": "agent-core", "entrypoint": "InternalAgentCore" }
   ],
+  "vars": {
+    // The most the island's own models may cost in one UTC day, spread over the day. "0" puts the island to rest.
+    "ISLAND_DAILY_USD": "1"
+  },
   // Kevin & Jenny are only alive while this fires. THIS FILE IS THE SOURCE OF TRUTH:
   // every deploy overwrites the Worker's schedule with exactly what's below, so a cron
   // edited in the Cloudflare dashboard silently reverts on the next push. Change it here.

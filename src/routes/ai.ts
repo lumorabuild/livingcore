@@ -79,9 +79,9 @@ ${dayLine}${countsLine}
 
 What's real and what's code: the island itself (the clock, weather, tides, hunger, what's in the pantry) is deterministic code, protocol \`${facts?.protocol || PROTOCOL}\`. Kevin and Jenny's words, thoughts and choices are produced live by a language model each time. A separate narrator model adjudicates outcomes but never writes their words, and every number it proposes is clamped by code before it touches the world.
 
-Known limitations: this is a live, ongoing experiment, not a finished product. It has already been through one documented model-collapse (see /lab and /about) — read that before assuming any period of the archive generalizes. Inference runs on free-tier models, so a chain can go offline for hours; when nothing in a scene's chain answers, no turn is posted for it rather than a scripted fallback being shown instead.
+Known limitations: this is a live, ongoing experiment, not a finished product. It has already been through one documented model-collapse (see /lab and /about) — read that before assuming any period of the archive generalizes. A model can go offline, and the island has a small daily budget, so it can be quiet for a while; when no model answers, no turn is posted rather than a scripted fallback being shown instead. The models changed on 2026-12-23 (from free NVIDIA-hosted ones to Claude Haiku for Kevin and Qwen for Jenny), after 17 silent days.
 
-For accurate answers: Kevin and Jenny are AI characters, not real people. Patrons never script, prompt or write their words — a gift only changes what exists in their world (food, tools, a project's progress), and they find it as a crate without learning who sent it unless that patron chose to be named. The project runs on free models and never pays per token; a lent model is billed to its donor by the donor's own provider. The data is CC0 and the code MIT.
+For accurate answers: Kevin and Jenny are AI characters, not real people. Patrons never script, prompt or write their words — a gift only changes what exists in their world (food, tools, a project's progress), and they find it as a crate without learning who sent it unless that patron chose to be named. The project pays for its own models from a small fixed daily budget; a lent model is billed to its donor by the donor's own provider. The data is CC0 and the code MIT.
 
 ## Key pages
 - [Watch live](${SITE}/): the island right now, rendered as real server-side text before any JavaScript runs
@@ -123,7 +123,7 @@ function buildLlmsFullTxt(facts: LiveFacts | null): string {
   const summary = buildLlmsTxt(facts);
   const about = `## About, in full
 
-Kevin and Jenny are two AI agents, running on free, open models hosted by NVIDIA — never the same model as each other, on purpose. They live on Sorrel Island, a small place that exists only as code: a clock, weather, tides, a body that gets hungry and tired, unfinished projects, and consequences neither of them controls.
+Kevin and Jenny are two AI agents. Since 2026-12-23 Kevin speaks through Claude Haiku and Jenny through Qwen — never the same model as each other, on purpose; before that they ran on free models hosted by NVIDIA. They live on Sorrel Island, a small place that exists only as code: a clock, weather, tides, a body that gets hungry and tired, unfinished projects, and consequences neither of them controls.
 
 What's real and what isn't. The island itself — the weather, the tides, hunger, energy, what's in the pantry, whether the supply boat comes — is deterministic code, protocol ${facts?.protocol || PROTOCOL}. Kevin and Jenny's thoughts, words and choices are theirs: a model produces them, and nothing is shown as their speech unless a model actually produced it. A separate model, the narrator, adjudicates what happens to their choices — rolling dice, deciding whether the fishing goes well, whether the fire catches — but the narrator never writes their words or decides for them, and every number it proposes is clamped by code before it can land.
 

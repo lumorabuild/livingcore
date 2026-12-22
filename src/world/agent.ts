@@ -163,7 +163,7 @@ async function attemptSpeak(
   recentSays: string[],
   db: D1Database
 ): Promise<Attempt> {
-  const res = await nvidiaChatChain(env.NVIDIA_API_KEY!, chain, { messages, maxTokens: 700, tempOffset }, {
+  const res = await nvidiaChatChain(env.NVIDIA_API_KEY ?? '', chain, { messages, maxTokens: 700, tempOffset }, {
     timeoutMs: 30000,
     skip: gone,
   });
@@ -192,7 +192,7 @@ export async function speak(
   /** Real HTTP-attempt counts get pushed here, one entry per attemptSpeak call (1 or 2) — tick.ts sums it for the tick's true request count. */
   callsOut: number[]
 ): Promise<SpokenTurn | null> {
-  if (!env.NVIDIA_API_KEY || !w.scene) return null;
+  if (!env.AGENT_CORE || !w.scene) return null;
   const scene = w.scene;
   const partner: AgentId = agent === 'kevin' ? 'jenny' : 'kevin';
 
@@ -382,7 +382,7 @@ export async function planDay(
   goneOut: string[],
   callsOut: number[]
 ): Promise<boolean> {
-  if (!env.NVIDIA_API_KEY) return false;
+  if (!env.AGENT_CORE) return false;
 
   const journal = await getJournal(db, agent);
   let yesterday = '';
@@ -392,7 +392,7 @@ export async function planDay(
   }
 
   const { system, user } = planPrompt({ world: w, agent, journal, yesterday });
-  const res = await nvidiaChatChain(env.NVIDIA_API_KEY, chainFor(agent), {
+  const res = await nvidiaChatChain(env.NVIDIA_API_KEY ?? '', chainFor(agent), {
     messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
     maxTokens: 400,
   }, { timeoutMs: 25000, skip: gone });
@@ -463,7 +463,7 @@ export async function reflect(
   goneOut: string[],
   callsOut: number[]
 ): Promise<boolean> {
-  if (!env.NVIDIA_API_KEY) return false;
+  if (!env.AGENT_CORE) return false;
 
   const journal = await getJournal(db, agent);
   const { system, user } = reflectionPrompt({ world: w, agent, journal, today: todayMaterial });
@@ -473,7 +473,7 @@ export async function reflect(
   // own model.
   const chain = dedupeChain(chainFor(agent), NARRATOR_CHAIN);
 
-  const res = await nvidiaChatChain(env.NVIDIA_API_KEY, chain, {
+  const res = await nvidiaChatChain(env.NVIDIA_API_KEY ?? '', chain, {
     messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
     maxTokens: 800,
   }, {

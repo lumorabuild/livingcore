@@ -196,7 +196,7 @@ export async function transition(
   goneOut: string[],
   callsOut: number[]
 ): Promise<{ t: Transition; model: string; event: TransitionEvent | null } | null> {
-  if (!env.NVIDIA_API_KEY || !w.scene) return null;
+  if (!env.AGENT_CORE || !w.scene) return null;
   const scene = w.scene;
   const nextSlot = nextSlotOf(w.slot);
   const nextDay = nextSlot === 'dawn' ? w.day + 1 : w.day;
@@ -261,7 +261,7 @@ export async function transition(
   let lastRejected = '';
   const reject = (model: NvidiaModelInfo, why: string) => { if (model.donationId === undefined) lastRejected = why; };
   const attempt = async (u: string) => {
-    const res = await nvidiaChatChain(env.NVIDIA_API_KEY!, chain, {
+    const res = await nvidiaChatChain(env.NVIDIA_API_KEY ?? '', chain, {
       messages: [{ role: 'system', content: NARRATOR_SYSTEM }, { role: 'user', content: u }],
       maxTokens: 1400,
       temperature: 0.6,
@@ -381,14 +381,14 @@ export async function morningSetup(
   goneOut: string[],
   callsOut: number[]
 ): Promise<NextScene | null> {
-  if (!env.NVIDIA_API_KEY) return null;
+  if (!env.AGENT_CORE) return null;
 
   const { picked, bottle } = await pickUpcomingEvent(db, w, false);
   const user = morningUserPrompt(w, yesterday, picked?.text ?? null);
   // Lend-a-mind (SPEC4 §A3): see the identical comment in transition() above.
   const chain = await narratorChainWithDonations(env);
 
-  const res = await nvidiaChatChain(env.NVIDIA_API_KEY, chain, {
+  const res = await nvidiaChatChain(env.NVIDIA_API_KEY ?? '', chain, {
     messages: [{ role: 'system', content: NARRATOR_SYSTEM }, { role: 'user', content: user }],
     maxTokens: 500,
     temperature: 0.6,
@@ -468,7 +468,7 @@ export async function writeChapter(
   goneOut: string[],
   callsOut: number[]
 ): Promise<boolean> {
-  if (!env.NVIDIA_API_KEY) return false;
+  if (!env.AGENT_CORE) return false;
 
   const [scenes, events, artifactsPage] = await Promise.all([
     getScenesForDay(db, day),
@@ -519,7 +519,7 @@ export async function writeChapter(
   const chain = CHAPTER_CHAIN;
 
   const attempt = async (u: string) => {
-    const res = await nvidiaChatChain(env.NVIDIA_API_KEY!, chain, {
+    const res = await nvidiaChatChain(env.NVIDIA_API_KEY ?? '', chain, {
       messages: [{ role: 'system', content: CHAPTER_SYSTEM }, { role: 'user', content: u }],
       maxTokens: 900,
     }, { timeoutMs: 60000, skip: gone, accept: (text) => !!extractJson(text) });
@@ -584,7 +584,7 @@ export async function makeArtifact(
   callsOut: number[]
 ): Promise<boolean> {
   if (job.kind !== 'make') return false;
-  if (!env.NVIDIA_API_KEY) return false;
+  if (!env.AGENT_CORE) return false;
 
   const { agent, artifactKind, title, sceneId, bottleId, context } = job;
   const { system, user, visual } = makePrompt({ agent, kind: artifactKind, title, world: w, context: context || '' });
@@ -601,7 +601,7 @@ export async function makeArtifact(
         return t.length >= 20 && t.length <= 2000 && !/^<svg/i.test(t);
       };
 
-  const res = await nvidiaChatChain(env.NVIDIA_API_KEY, chain, {
+  const res = await nvidiaChatChain(env.NVIDIA_API_KEY ?? '', chain, {
     messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
     maxTokens: visual ? 1600 : 900,
   }, { timeoutMs: 30000, skip: gone, accept });

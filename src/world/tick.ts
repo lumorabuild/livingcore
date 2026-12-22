@@ -12,7 +12,7 @@ import { BIOGRAPHIES, LOCATIONS } from './bio';
 import { PROTOCOL } from './prompts';
 import {
   acquireTickLock, addNotebook, closeScene, ensureIslandSchema, getBottle, getChapter, getDailyUsage,
-  getGoneModels, getInboxNote, getScenesForDay, getSceneTurns, insertScene, insertTurn, loadWorld, logEvent,
+  bumpDailySpend, getDailySpend, getGoneModels, getInboxNote, getScenesForDay, getSceneTurns, insertScene, insertTurn, loadWorld, logEvent,
   logEvents, markGone, nowIso, releaseTickLock, saveWorld, setBottle, setIslandStartedAt, setRadioCache,
   getRadioCache, setSystemState,
 } from './store';
@@ -21,6 +21,7 @@ import { speak, planDay, reflect } from './agent';
 import { transition, morningSetup, writeChapter, makeArtifact } from './narrator';
 import { updateInboxStatus } from '../db/dialogue';
 import { setCallDeadline } from '../core/nvidia';
+import { IslandRest, allowedNow, setGateway, takeSpend } from '../core/gateway';
 // Patrons (spec §A2): the gifts table + its own schema self-heal live entirely
 // in world/gifts.ts — tick.ts only ever calls this one delivery function.
 import { deliverGift } from './gifts';
@@ -31,6 +32,11 @@ import { donationLabel } from './donations';
 
 export interface IslandEnv {
   DB: D1Database;
+  /** The internal AI gateway every one of the island's own models is asked through (src/core/gateway.ts). */
+  AGENT_CORE?: Fetcher;
+  /** Dollars one UTC day may cost, spread over the day. Unset or not a number: the island rests. */
+  ISLAND_DAILY_USD?: string;
+  /** Not used by the current chains; a chain of NVIDIA_MODELS entries would need it. */
   NVIDIA_API_KEY?: string;
   /** Lend-a-mind (SPEC4 §A3): the master key for decrypting donated API keys. Undefined = the feature is off. */
   LIVINGCORE_ENCRYPTION_KEY?: string;
@@ -452,8 +458,8 @@ async function maybeRefreshRadioCache(db: D1Database): Promise<void> {
 // ── runTick ──
 
 export async function runTick(env: IslandEnv): Promise<TickResult> {
-  if (!env.NVIDIA_API_KEY) {
-    try { await setSystemState(env.DB, 'last_error', 'NVIDIA_API_KEY not configured'); } catch {}
+  if (!env.AGENT_CORE) {
+    try { await setSystemState(env.DB, 'last_error', 'AGENT_CORE is not bound'); } catch {}
     return { outcome: 'no_key', calls: 0, turns: 0, day: 0, slot: 'dawn', scene: null };
   }
 
@@ -467,6 +473,8 @@ export async function runTick(env: IslandEnv): Promise<TickResult> {
   const tickStart = Date.now();
   const deadline = tickStart + TICK_WALL_BUDGET_MS;
   setCallDeadline(tickStart + TICK_CALL_DEADLINE_MS);
+  setGateway(env.AGENT_CORE);
+  let restReason = '';
   let calls = 0;
   let turns = 0;
   let outcome = 'ok';
@@ -491,6 +499,15 @@ export async function runTick(env: IslandEnv): Promise<TickResult> {
       const usage = await getDailyUsage(env.DB);
       if (usage.messages >= DAILY_CALL_BUDGET * 0.9 || usage.tokens >= DAILY_TOKEN_BUDGET * 0.9) {
         outcome = 'budget_exhausted';
+        break;
+      }
+      // The day's dollars, spread over the day: a tick that is ahead of the clock waits, which paces the island.
+      await bumpDailySpend(env.DB, takeSpend());
+      const cap = Number(env.ISLAND_DAILY_USD) || 0;
+      const spent = await getDailySpend(env.DB);
+      if (spent >= allowedNow(cap, Date.now())) {
+        outcome = 'paced';
+        if (spent >= cap) restReason = "today's budget is used";
         break;
       }
 
@@ -648,9 +665,19 @@ export async function runTick(env: IslandEnv): Promise<TickResult> {
       }
     }
   } catch (err) {
-    outcome = 'error';
-    try { await setSystemState(env.DB, 'last_error', String(err).slice(0, 300)); } catch {}
+    if (err instanceof IslandRest) {
+      outcome = 'resting';
+      restReason = err.message;
+    } else {
+      outcome = 'error';
+      try { await setSystemState(env.DB, 'last_error', String(err).slice(0, 300)); } catch {}
+    }
   } finally {
+    try {
+      await bumpDailySpend(env.DB, takeSpend());
+      await setSystemState(env.DB, 'resting', restReason);
+    } catch {}
+    setGateway(null);
     if (w) {
       try { await saveWorld(env.DB, w); } catch {}
     }

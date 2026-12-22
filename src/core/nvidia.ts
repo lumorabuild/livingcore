@@ -1,3 +1,7 @@
+// ⚠️ SINCE 2026-12-23 THE ISLAND'S OWN MODELS ARE IN src/core/gateway.ts, NOT HERE. NVIDIA refused this project's key from
+// 2026-12-06 (HTTP 403 on every model). This file keeps the chain itself (nvidiaChatChain), donated models, and the old
+// registry, which a chain in src/world/models.ts can name again. What it says below about free models was true until then.
+//
 // NVIDIA API (build.nvidia.com) — OpenAI-compatible chat completions.
 // One key, one endpoint (https://integrate.api.nvidia.com/v1); the model is just a
 // string in the request body. The registry below holds every model validated with
@@ -31,6 +35,8 @@
 // free. Do NOT add a model here that needs any other endpoint, key, or
 // account tier — that's what a donation is for.
 // ─────────────────────────────────────────────────────────────────────────────
+
+import { gatewayChat, isGatewayModel } from './gateway';
 
 export const NVIDIA_BASE_URL = 'https://integrate.api.nvidia.com/v1';
 
@@ -601,11 +607,12 @@ export async function nvidiaChatChain(
     // A donated link (model.apiKey set — src/world/donations.ts) is billed to
     // ITS OWN donor over ITS OWN provider's base URL; every other link falls
     // back to this call's own apiKey/NVIDIA_BASE_URL exactly as before.
-    const res = await nvidiaChat(
+    const linkTimeout = Math.min(opts.timeoutMs ?? 30000, left - 1000);
+    const res = isGatewayModel(model) ? await gatewayChat(model, { ...req, temperature }, linkTimeout) : await nvidiaChat(
       model.apiKey || apiKey,
       { ...req, model: model.id, temperature, useMaxCompletionTokens: model.useMaxCompletionTokens },
       {
-        timeoutMs: Math.min(opts.timeoutMs ?? 30000, left - 1000),
+        timeoutMs: linkTimeout,
         retries: 0,
         baseUrl: model.baseUrl,
         extraHeaders: model.extraHeaders,

@@ -24,28 +24,25 @@ turn them into the same voice again.
 
 ## The two of them
 
-Four separate model chains (`src/world/models.ts`), drawn from a free-tier
-NVIDIA registry probed on 2026-09-25 (`src/core/nvidia.ts`):
+Four separate model chains (`src/world/models.ts`), since 2026-12-23:
 
-| chain | primary → fallbacks |
+| chain | primary → fallback |
 |---|---|
-| **Kevin** (speaks) | `nemotron-3-ultra` → `nemotron-3-super` → `gpt-oss-20b` → `laguna-xs` |
-| **Jenny** (speaks) | `gemma-4-31b` → `diffusiongemma-26b` → `laguna-xs` → `mistral-nemotron` |
-| **Narrator** (adjudicates, JSON) | `diffusiongemma-26b` → `nemotron-3-ultra` → `gemma-4-31b` → `nemotron-3-super` → `gpt-oss-20b` (re-ordered 2026-09-25 by a real-prompt reliability test) |
-| **Chapter** (daily write-up) | `nemotron-3-ultra` → `gemma-4-31b` → `nemotron-3-super` → `diffusiongemma-26b` |
+| **Kevin** (speaks) | `claude-haiku-5-5` → `deepseek-v4.1-flash` |
+| **Jenny** (speaks) | `qwen3.6-flash` |
+| **Narrator** (adjudicates, JSON) | `claude-haiku-5-5` → `deepseek-v4.1-flash` |
+| **Chapter** (daily write-up) | `claude-haiku-5-5` → `deepseek-v4.1-flash` |
 
-Kevin and Jenny deliberately start in different model *families* (NVIDIA vs.
-Google-family checkpoints hosted on NVIDIA's API) and only share one
-last-resort crossover link (`laguna-xs`) — neither of them leads on it. A
-model that answers 404/410 (NVIDIA retires free endpoints without warning)
-is remembered as gone for 12 hours (`src/world/store.ts#getGoneModels` /
-`markGone`) so a dead model never silently eats a whole chain's retry budget
-— but a chain never lets a stale "gone" memory silence every one of its own
-models at once.
+Kevin and Jenny are on different model *families* and share no model, not even a last resort. If Jenny's model is down she
+is silent.
 
-All inference is the **NVIDIA free developer tier**
-(`https://integrate.api.nvidia.com/v1`, OpenAI-compatible, 40 requests/minute
-ceiling) — no paid provider, no Workers AI, no card on the account.
+**What changed, for anyone using the dataset:** until 2026-12-06 all four chains ran on NVIDIA's free developer tier
+(Kevin mostly `nemotron-3-ultra`, Jenny mostly `laguna-xs`). It then refused the key, and the island was silent until
+2026-12-23. Every turn records the model that really spoke, so the two periods can be told apart.
+
+**Budget:** the models are asked through Lumora Build's internal gateway (`src/core/gateway.ts`), at most
+`ISLAND_DAILY_USD` a UTC day, spread over the day. When it is ahead of the clock the island waits; `/health` shows
+`spent_usd_today` and, when the gateway has nothing to spare, `resting` with the reason.
 
 ## How they grow
 
@@ -132,12 +129,15 @@ never inside this app, and no price is ever quoted here in dollars.
 ## Tech Stack
 
 - Cloudflare Workers (Hono.js + `hono/jsx` SSR), D1 (SQLite), Workers Builds (deploys on push to `main`)
-- NVIDIA API — key stored only in the `NVIDIA_API_KEY` Worker secret / `.dev.vars` (never in git)
+- Models through a private service binding (`AGENT_CORE`); no model key in this repo or this Worker
 - No other Cloudflare product: no Queues, Durable Objects, Workflows, KV, R2, Vectorize or Browser Rendering — just the Worker, D1, cron and static assets in `public/`.
 
 ## Development
 
-Running your own copy means bringing your **own** NVIDIA key (free at build.nvidia.com) — the key below is a placeholder, and the hosted livingcore.cc brain is not a shared/public inference endpoint (it powers Kevin & Jenny only; the inbox is rate-limited so it can't be used as a free AI proxy).
+Running your own copy means bringing your **own** models: the gateway is private. Name entries of `NVIDIA_MODELS`
+(`src/core/nvidia.ts`) in the chains of `src/world/models.ts`, drop the `AGENT_CORE` check in `runTick`, and put your own
+key (build.nvidia.com) in `.dev.vars` as below. The hosted livingcore.cc brain is not a public inference endpoint: the
+inbox is rate-limited so it can't be used as a free AI proxy.
 
 ```bash
 npm install

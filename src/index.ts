@@ -1,7 +1,6 @@
 // Living Core — Main Worker Entry (Island Era)
-// Full SSR frontend + API backend. Kevin & Jenny think through the NVIDIA API
-// (OpenAI-compatible, free tier) — see src/core/nvidia.ts for the model
-// registry and src/world/models.ts for the four island-era chains.
+// Full SSR frontend + API backend. Kevin & Jenny think through Lumora Build's AI
+// gateway (src/core/gateway.ts); src/world/models.ts has the four island-era chains.
 //
 // The old talking-era engine (src/core/{kevin,jenny,loop,coherence,
 // thinking_rules,rss,dialogue,ai_dialogue}.ts) is deleted — see CLAUDE.md /
@@ -20,7 +19,7 @@ import { registerAiRoutes } from './routes/ai';
 import { buildRobotsTxt, buildSitemapIndex, buildSitemapXml, SITEMAP_PARTS, FAVICON_SVG } from './core/seo';
 import { cleanupRateLimits } from './core/ratelimit';
 import { CACHE, cacheHeaders, seal } from './cache';
-import { ensureIslandSchema, getGoneModels, getLastTurnAt, getRecentTurns, loadWorld } from './world/store';
+import { ensureIslandSchema, getDailySpend, getGoneModels, getLastTurnAt, getRecentTurns, loadWorld } from './world/store';
 import { CHAPTER_CHAIN, JENNY_CHAIN, KEVIN_CHAIN, NARRATOR_CHAIN } from './world/models';
 import { publicWorld, runTick } from './world/tick';
 import { reconcileGifts } from './world/gifts';
@@ -28,6 +27,8 @@ import { reconcileGifts } from './world/gifts';
 type Bindings = {
   DB: D1Database;
   ASSETS: Fetcher;
+  AGENT_CORE?: Fetcher;
+  ISLAND_DAILY_USD?: string;
   NVIDIA_API_KEY: string;
   AUTH_SERVICE?: Fetcher;
   COIN?: Fetcher;
@@ -58,11 +59,12 @@ app.get('/health', async (c) => {
   for (const [k, v] of Object.entries(cacheHeaders(CACHE.NO_STORE))) c.header(k, v);
   try {
     await ensureIslandSchema(c.env.DB);
-    const [world, gone, lastTurnAt, errorState] = await Promise.all([
+    const [world, gone, lastTurnAt, spentUsd, errorState] = await Promise.all([
       loadWorld(c.env.DB),
       getGoneModels(c.env.DB),
       getLastTurnAt(c.env.DB),
-      c.env.DB.prepare(`SELECT key, value FROM system_state WHERE key IN ('last_error', 'last_fallback')`)
+      getDailySpend(c.env.DB),
+      c.env.DB.prepare(`SELECT key, value FROM system_state WHERE key IN ('last_error', 'last_fallback', 'resting')`)
         .all<{ key: string; value: string }>()
         .catch(() => ({ results: [] as { key: string; value: string }[] })),
     ]);
@@ -79,6 +81,10 @@ app.get('/health', async (c) => {
       slot: world?.slot ?? null,
       last_turn_at: lastTurnAt,
       minutes_silent: minutesSilent,
+      // Why the island stands still although nothing is broken, or null (src/core/gateway.ts).
+      resting: byKey.resting || null,
+      spent_usd_today: Math.round(spentUsd * 1e4) / 1e4,
+      daily_usd: Number(c.env.ISLAND_DAILY_USD) || 0,
       last_error: byKey.last_error || null,
       last_fallback: byKey.last_fallback || null,
       gone_models: [...gone],
@@ -117,7 +123,7 @@ app.get('/__cron', async (c) => {
   ).bind(now.toISOString(), now.toISOString().replace('T', ' ').slice(0, 19)).run();
 
   try {
-    const result = await runTick({ DB: c.env.DB, NVIDIA_API_KEY: c.env.NVIDIA_API_KEY, LIVINGCORE_ENCRYPTION_KEY: c.env.LIVINGCORE_ENCRYPTION_KEY });
+    const result = await runTick({ DB: c.env.DB, AGENT_CORE: c.env.AGENT_CORE, ISLAND_DAILY_USD: c.env.ISLAND_DAILY_USD, NVIDIA_API_KEY: c.env.NVIDIA_API_KEY, LIVINGCORE_ENCRYPTION_KEY: c.env.LIVINGCORE_ENCRYPTION_KEY });
     try {
       c.executionCtx.waitUntil(cleanupRateLimits(c.env.DB, 2 * 60 * 60 * 1000).catch(() => {}));
     } catch {
@@ -269,7 +275,7 @@ app.all('*', (c) => {
 // `export function scheduled` is NOT invoked by the Workers runtime for cron —
 // only `default.fetch` / `default.scheduled` are.
 async function scheduled(event: ScheduledEvent, env: Bindings, ctx: ScheduledController) {
-  const work = runTick({ DB: env.DB, NVIDIA_API_KEY: env.NVIDIA_API_KEY, LIVINGCORE_ENCRYPTION_KEY: env.LIVINGCORE_ENCRYPTION_KEY })
+  const work = runTick({ DB: env.DB, AGENT_CORE: env.AGENT_CORE, ISLAND_DAILY_USD: env.ISLAND_DAILY_USD, NVIDIA_API_KEY: env.NVIDIA_API_KEY, LIVINGCORE_ENCRYPTION_KEY: env.LIVINGCORE_ENCRYPTION_KEY })
     .finally(() => Promise.all([
       cleanupRateLimits(env.DB, 2 * 60 * 60 * 1000).catch(() => {}),
       // Finishes gift purchases whose payment answer was unclear, and refunds

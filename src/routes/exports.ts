@@ -368,7 +368,8 @@ function samplePromptSet() {
 }
 
 exportsApp.get('/meta.json', async (c) => {
-  const { NVIDIA_MODELS, NVIDIA_BASE_URL, REGISTRY_VERIFIED_ON, FREE_TIER_RPM } = await import('../core/nvidia');
+  const { NVIDIA_MODELS, REGISTRY_VERIFIED_ON } = await import('../core/nvidia');
+  const { GATEWAY_MODELS } = await import('../core/gateway');
   const packetOps = await import('../db/packet');
   const dialogueOps = await import('../db/dialogue');
   const mind = await import('../core/mind');
@@ -413,13 +414,13 @@ exportsApp.get('/meta.json', async (c) => {
     },
     prompts: samplePromptSet(),
     inference: {
-      provider: NVIDIA_BASE_URL,
-      // Every model runs on NVIDIA's free developer tier — no paid provider, no
-      // per-token billing, no card on the account. The only ceiling is rate.
-      tier: 'nvidia-free',
-      free_tier_rpm: FREE_TIER_RPM,
-      registry: NVIDIA_MODELS,
-      registry_verified_on: REGISTRY_VERIFIED_ON,
+      // Which models could speak when. dialogue.jsonl names the one that did, on every turn.
+      history: [
+        { from: '2026-09-25', to: '2026-12-06', provider: "NVIDIA's free developer tier", registry: NVIDIA_MODELS, registry_verified_on: REGISTRY_VERIFIED_ON },
+        { from: '2026-12-06', to: '2026-12-23', provider: null, note: 'silent: the free tier refused the key (HTTP 403 on every model)' },
+        { from: '2026-12-23', to: null, provider: "Anthropic (Kevin, narrator, chapter) and Alibaba Cloud (Jenny, fallbacks), through Lumora Build's gateway", registry: GATEWAY_MODELS },
+      ],
+      daily_budget: 'a fixed amount a UTC day, spread over the day (src/core/gateway.ts); when it is used up the island waits, and /health says why',
       dead_model_memory: 'a model that answers 404/410 is skipped for 12h per src/world/store.ts#getGoneModels/markGone — never treated as permanently gone, and never allowed to silence a whole chain if every model in it is currently marked gone',
     },
     architecture: [

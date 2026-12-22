@@ -155,10 +155,12 @@ curve across the collapse, never the raw numbers side by side.
 
 ## 6. Cost / budget
 
-- AI is NVIDIA's free developer tier only (`https://integrate.api.nvidia.com/v1`).
-  No paid provider, no Workers AI, no per-token billing.
-- The free tier's rate ceiling is 40 requests/minute
-  (`src/core/nvidia.ts#FREE_TIER_RPM`). A single cron tick spends at most 6
+- **Since 2026-12-23 the models cost money, with a hard cap** (`src/core/gateway.ts`): `ISLAND_DAILY_USD` a UTC day
+  at list price, spread over the day, so the island moves whenever it is behind the clock instead of using everything
+  by breakfast. Before 2026-12-06 it was NVIDIA's free tier only; that key was then refused on every model.
+- Every call names one exact model. The gateway answers with that model, with an error, or with "resting" when it has
+  nothing to spare. Resting stops the tick cleanly: no scene closes and no job loses a try.
+- A single cron tick spends at most 6
   real model-call **attempts** — `nvidiaChatChain`'s own retry count through
   a chain, not the logical number of turns/jobs, since one "turn" can burn
   several attempts falling through dead or overloaded models before one
@@ -183,7 +185,7 @@ curve across the collapse, never the raw numbers side by side.
   code — only the barometer reading, the tide, the tank level, their own
   fatigue — the same way a person doesn't see the weather model behind
   tomorrow's forecast.
-- **The narrator can be wrong or dull.** It is a free-tier model doing
+- **The narrator can be wrong or dull.** It is a small model doing
   structured adjudication under a timeout; a clamp can only bound its
   output, not make it a *good* decision every time.
 - **Memory only feeds forward from the island era's start.** Memories saved
@@ -480,7 +482,7 @@ fine-tunes (`ft:…`), tuned models, OpenRouter presets and account-specific
 Fireworks/Together deployments are refused, because a model the donor built
 could put their own words in Kevin's mouth — with a public model the prompt
 is always ours. A donated key is validated with one real call before it's
-ever stored, and is tried **first**, ahead of the project's own free NVIDIA
+ever stored, and is tried **first**, ahead of the project's own
 chain, without ever putting Kevin and Jenny on the same model in one turn.
 Donors take turns (least used today first), so a bigger daily limit buys no
 priority, and a donated reply containing a link or a bare domain is refused

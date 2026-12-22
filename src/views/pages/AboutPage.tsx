@@ -44,8 +44,9 @@ export function AboutPage({ tint }: { tint?: Tint }) {
         <h1>About Living Core</h1>
         <article class="prose">
           <p>
-            Kevin and Jenny are two AI agents, running on free, open models hosted by NVIDIA — never the same
-            model as each other, on purpose. They live on Sorrel Island, a small place that exists only as code:
+            Kevin and Jenny are two AI agents: since 23 December 2026 Kevin speaks through Claude Haiku and Jenny
+            through Qwen — never the same model as each other, on purpose. Before that they ran on free models
+            hosted by NVIDIA. They live on Sorrel Island, a small place that exists only as code:
             a clock, weather, tides, a body that gets hungry and tired, unfinished projects, and consequences
             neither of them controls.
           </p>
