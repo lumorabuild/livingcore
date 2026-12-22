@@ -39,8 +39,16 @@ import { barometerLine, tide } from './sim';
   naming the patrons carved into it. Neither is a new field the model must
   fill in; both are lines it is TOLD, the same way barometerLine() and
   worldBlock() already are.
+
+  island-4 (2026-12-22): the prompt lists only the newest things and finished projects
+  (THINGS_IN_MIND, FINISHED_IN_MIND). Every one ever was listed until then: 976 things and
+  388 projects by day 1231, about 24,000 of a turn's 28,000 tokens. The world keeps them all.
 */
-export const PROTOCOL = 'island-3';
+export const PROTOCOL = 'island-4';
+
+/** How many of the newest things and finished projects a prompt lists. */
+const THINGS_IN_MIND = 40;
+const FINISHED_IN_MIND = 20;
 
 export const SLOT_WORDS: Record<Slot, string> = {
   dawn: 'dawn', morning: 'morning', midday: 'midday', afternoon: 'afternoon', evening: 'evening', night: 'night',
@@ -101,13 +109,16 @@ export function projectsLine(projects: Project[]): string {
 
 export function worldBlock(w: World): string {
   const r = w.resources;
-  const items = w.items.length ? w.items.map(i => `${i.name}${i.note ? ` (${i.note})` : ''}`).join('; ') : 'nothing unusual';
+  const older = w.items.length - THINGS_IN_MIND;
+  const items = w.items.length
+    ? w.items.slice(-THINGS_IN_MIND).map(i => `${i.name}${i.note ? ` (${i.note})` : ''}`).join('; ') + (older > 0 ? `; and ${older} older things put away around the island` : '')
+    : 'nothing unusual';
   const places = w.discovered.map(id => LOCATIONS[id].name).join(', ');
   const done = w.projects.filter(p => p.status === 'done').map(p => p.name);
   return [
     `Water in the tank: about ${Math.round(r.water_l)} litres (holds 400). Food: about ${r.food_days.toFixed(1)} days for two. Dry firewood: ${Math.round(r.firewood)} armfuls.`,
     supplyLine(w),
-    `Projects: ${projectsLine(w.projects)}.${done.length ? ` Finished: ${done.join(', ')}.` : ''}`,
+    `Projects: ${projectsLine(w.projects)}.${done.length ? ` Finished${done.length > FINISHED_IN_MIND ? ' lately' : ''}: ${done.slice(-FINISHED_IN_MIND).join(', ')}.` : ''}`,
     `Notable things you have: ${items}.`,
     `Places you know on the island: ${places}. (Anywhere else you have not found yet.)`,
     `(Place ids: ${w.discovered.join(', ')}.)`,
