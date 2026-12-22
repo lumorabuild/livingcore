@@ -75,8 +75,18 @@ function urlEntry(loc: string, lastmod: string, changefreq: string, priority: st
   return `  <url><loc>${xmlEscape(loc)}</loc><lastmod>${lastmod}</lastmod><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`;
 }
 
-// Caps keep us safely under the 50,000-URL / 50MB sitemap limit even as the
-// archive grows (current scale is ~2,300 URLs, so everything is included).
+// An index and three files (2026-12-22): one file had grown to 26,808 URLs and 4.5 MB, and Google
+// ("Couldn't fetch") and Bing ("Missing sitemap") had never read it. The main pages, the days and
+// the memories come first, in a small file of their own.
+export const SITEMAP_PARTS = ['pages', 'made', 'conversations'] as const;
+export type SitemapPart = (typeof SITEMAP_PARTS)[number];
+
+export function buildSitemapIndex(): string {
+  const items = SITEMAP_PARTS.map((p) => `  <sitemap><loc>${SITE}/sitemap-${p}.xml</loc></sitemap>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items.join('\n')}\n</sitemapindex>\n`;
+}
+
+// Caps keep each file under the 50,000-URL / 50MB sitemap limit even as the archive grows.
 const MAX_CONVERSATIONS = 45000;
 const MAX_MEMORIES = 5000;
 // Island era caps — small and bounded; these tables grow by at most a
@@ -85,16 +95,40 @@ const MAX_DAYS = 3000;
 const MAX_SCENES = 20000;
 const MAX_ARTIFACTS = 10000;
 
-export async function buildSitemapXml(db: D1Database): Promise<string> {
-  const [groups, packets, latest, chapters, closedScenes, artifacts] = await Promise.all([
-    db.prepare(
+const urlset = (lines: string[]) =>
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${lines.join('\n')}\n</urlset>\n`;
+
+export async function buildSitemapXml(db: D1Database, part: SitemapPart): Promise<string> {
+  if (part === 'conversations') {
+    const groups = await db.prepare(
       `SELECT turn_group, MAX(created_at) AS lastmod
        FROM dialogue_turns
        WHERE turn_group IS NOT NULL AND turn_group != ''
        GROUP BY turn_group
        ORDER BY MAX(id) DESC
        LIMIT ?`
-    ).bind(MAX_CONVERSATIONS).all<{ turn_group: string; lastmod: string }>(),
+    ).bind(MAX_CONVERSATIONS).all<{ turn_group: string; lastmod: string }>();
+    return urlset((groups.results || []).map((g) => urlEntry(`${SITE}/conversation/${g.turn_group}`, iso(g.lastmod), 'weekly', '0.7')));
+  }
+
+  // Island era: self-healing tables, so guard with .catch() in case a fresh deploy is asked for
+  // the sitemap before ensureIslandSchema has run.
+  if (part === 'made') {
+    const [closedScenes, artifacts] = await Promise.all([
+      db.prepare(`SELECT id, closed_at, opened_at FROM scenes WHERE status = 'closed' ORDER BY rowid DESC LIMIT ?`).bind(MAX_SCENES)
+        .all<{ id: string; closed_at: string | null; opened_at: string }>()
+        .catch(() => ({ results: [] as { id: string; closed_at: string | null; opened_at: string }[] })),
+      db.prepare(`SELECT id, created_at FROM artifacts ORDER BY id DESC LIMIT ?`).bind(MAX_ARTIFACTS)
+        .all<{ id: number; created_at: string }>()
+        .catch(() => ({ results: [] as { id: number; created_at: string }[] })),
+    ]);
+    return urlset([
+      ...closedScenes.results.map((s) => urlEntry(`${SITE}/scene/${s.id}`, iso(s.closed_at || s.opened_at), 'monthly', '0.4')),
+      ...artifacts.results.map((a) => urlEntry(`${SITE}/made/${a.id}`, iso(a.created_at), 'monthly', '0.4')),
+    ]);
+  }
+
+  const [packets, latest, chapters] = await Promise.all([
     /*
       ⚠️ ONE URL PER DISTINCT TEXT, NOT ONE PER ROW.
 
@@ -132,17 +166,9 @@ export async function buildSitemapXml(db: D1Database): Promise<string> {
        LIMIT ?`
     ).bind(MAX_MEMORIES).all<{ id: string; last_updated: string }>(),
     db.prepare(`SELECT MAX(created_at) AS lastmod FROM dialogue_turns`).first<{ lastmod: string }>(),
-    // Island era — self-healing tables, so guard with .catch() in case a
-    // fresh deploy is asked for the sitemap before ensureIslandSchema has run.
     db.prepare(`SELECT day, created_at FROM chapters ORDER BY day DESC LIMIT ?`).bind(MAX_DAYS)
       .all<{ day: number; created_at: string }>()
       .catch(() => ({ results: [] as { day: number; created_at: string }[] })),
-    db.prepare(`SELECT id, closed_at, opened_at FROM scenes WHERE status = 'closed' ORDER BY rowid DESC LIMIT ?`).bind(MAX_SCENES)
-      .all<{ id: string; closed_at: string | null; opened_at: string }>()
-      .catch(() => ({ results: [] as { id: string; closed_at: string | null; opened_at: string }[] })),
-    db.prepare(`SELECT id, created_at FROM artifacts ORDER BY id DESC LIMIT ?`).bind(MAX_ARTIFACTS)
-      .all<{ id: number; created_at: string }>()
-      .catch(() => ({ results: [] as { id: number; created_at: string }[] })),
   ]);
 
   const siteUpdated = iso(latest?.lastmod);
@@ -162,23 +188,14 @@ export async function buildSitemapXml(db: D1Database): Promise<string> {
     urlEntry(`${SITE}/shrine`, siteUpdated, 'daily', '0.5'),
   ];
 
-  for (const g of groups.results || []) {
-    lines.push(urlEntry(`${SITE}/conversation/${g.turn_group}`, iso(g.lastmod), 'weekly', '0.7'));
-  }
   for (const p of packets.results || []) {
     lines.push(urlEntry(`${SITE}/memory/${p.id}`, iso(p.last_updated), 'monthly', '0.5'));
   }
   for (const ch of (chapters.results || []) as { day: number; created_at: string }[]) {
     lines.push(urlEntry(`${SITE}/day/${ch.day}`, iso(ch.created_at), 'weekly', '0.6'));
   }
-  for (const s of (closedScenes.results || []) as { id: string; closed_at: string | null; opened_at: string }[]) {
-    lines.push(urlEntry(`${SITE}/scene/${s.id}`, iso(s.closed_at || s.opened_at), 'monthly', '0.4'));
-  }
-  for (const a of (artifacts.results || []) as { id: number; created_at: string }[]) {
-    lines.push(urlEntry(`${SITE}/made/${a.id}`, iso(a.created_at), 'monthly', '0.4'));
-  }
 
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${lines.join('\n')}\n</urlset>\n`;
+  return urlset(lines);
 }
 
 // Tiny favicon — Kevin (teal) and Jenny (pink) overlapping, on the site's dark bg.

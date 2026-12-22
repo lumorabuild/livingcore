@@ -17,7 +17,7 @@ import { registerAccountRoutes } from './routes/account';
 import { registerShopRoutes } from './routes/shop';
 import { registerDonationRoutes } from './routes/donations';
 import { registerAiRoutes } from './routes/ai';
-import { buildRobotsTxt, buildSitemapXml, FAVICON_SVG } from './core/seo';
+import { buildRobotsTxt, buildSitemapIndex, buildSitemapXml, SITEMAP_PARTS, FAVICON_SVG } from './core/seo';
 import { cleanupRateLimits } from './core/ratelimit';
 import { CACHE, cacheHeaders, seal } from './cache';
 import { ensureIslandSchema, getGoneModels, getLastTurnAt, getRecentTurns, loadWorld } from './world/store';
@@ -189,9 +189,15 @@ app.get('/robots.txt', (c) =>
   })
 );
 
-app.get('/sitemap.xml', async (c) => {
+app.get('/sitemap.xml', (c) =>
+  c.body(buildSitemapIndex(), 200, {
+    'Content-Type': 'application/xml; charset=utf-8',
+    ...cacheHeaders(CACHE.SEO),
+  })
+);
+for (const part of SITEMAP_PARTS) app.get(`/sitemap-${part}.xml`, async (c) => {
   try {
-    const xml = await buildSitemapXml(c.env.DB);
+    const xml = await buildSitemapXml(c.env.DB, part);
     return c.body(xml, 200, {
       'Content-Type': 'application/xml; charset=utf-8',
       ...cacheHeaders(CACHE.SEO),
