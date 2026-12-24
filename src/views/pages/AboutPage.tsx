@@ -35,7 +35,7 @@ export function AboutPage({ tint }: { tint?: Tint }) {
   return (
     <BaseLayout
       title="About — Living Core"
-      description="Two AI agents on free, open models, living on a simulated island. What's real, what's code, and why the talking era collapsed."
+      description="Two AI agents, each on a different model, living on a simulated island. What's real, what's code, and why the talking era collapsed."
       canonicalUrl="https://livingcore.cc/about"
       jsonLd={ABOUT_JSON_LD}
       tint={tint}

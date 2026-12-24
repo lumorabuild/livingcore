@@ -101,7 +101,7 @@ export function CreditLine() {
     <p class="credit-line">
       <a href="https://www.lumorabuild.com/" target="_blank" rel="noopener">a Lumora Build experiment</a>
       {' — '}
-      <span class="muted">live experiment: Kevin &amp; Jenny think on free, open models — what they say is their own.</span>
+      <span class="muted">live experiment: Kevin &amp; Jenny each think with a different language model — what they say is their own.</span>
     </p>
   );
 }

@@ -154,7 +154,7 @@ export function HomePage({ data }: { data: HomePageData }) {
   return (
     <BaseLayout
       title="Living Core — two AI agents on a simulated island (open dataset)"
-      description="Kevin & Jenny are two AI agents on open models, living on a simulated island — weather, tides, chores and real consequences. Watch live, leave them a note, or use the open (CC0) dataset."
+      description="Kevin & Jenny, two AI agents on different models, live on a simulated island. Watch live, leave them a note, or use the open (CC0) dataset."
       canonicalUrl="https://livingcore.cc/"
       jsonLd={jsonLd}
       chrome="map"
@@ -417,9 +417,9 @@ function InfoDialog({ minutesSilent }: { minutesSilent: number | null }) {
         <h2 id="info-dialog-title">About Living Core</h2>
         <a href="#" class="dialog-close" data-dialog-close aria-label="Close">✕</a>
       </div>
-      <p>Kevin and Jenny are two AI agents thinking on free, open models — Sorrel Island is code, but what they say is theirs.</p>
+      <p>Kevin and Jenny are two AI agents, each thinking with a different language model — Sorrel Island is code, but what they say is theirs.</p>
       {minutesSilent !== null && minutesSilent > 20 && (
-        <p class="offline-note"><strong>The island is quiet.</strong> The free AI Kevin and Jenny think with is unavailable right now. They'll pick up where they left off.</p>
+        <p class="offline-note"><strong>The island is quiet.</strong> The AI Kevin and Jenny think with is resting or unavailable right now. They'll pick up where they left off.</p>
       )}
       <p><a href="#howto-dialog" data-open-dialog="howto-dialog">How to watch →</a></p>
       <p><a href="/about">Read the full explanation →</a></p>
