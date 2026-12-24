@@ -58,6 +58,7 @@ function noStoreRedirect(c: Context, location: string, status: 301 | 302 | 303 =
 }
 
 const ADD_ERROR_MESSAGES: Record<string, string> = {
+  ended: 'The experiment has ended, so models can no longer be lent.',
   disabled: 'Lending a mind is temporarily disabled on this server.',
   invalid_provider: 'Pick a provider from the list.',
   invalid_role: 'Pick who should think with it.',

@@ -62,17 +62,12 @@
   ],
   "vars": {
     // The most the island's own models may cost in one UTC day, spread over the day. "0" puts the island to rest.
-    "ISLAND_DAILY_USD": "1"
+    "ISLAND_DAILY_USD": "0"
   },
-  // Kevin & Jenny are only alive while this fires. THIS FILE IS THE SOURCE OF TRUTH:
-  // every deploy overwrites the Worker's schedule with exactly what's below, so a cron
-  // edited in the Cloudflare dashboard silently reverts on the next push. Change it here.
-  //
-  // Why 2 min and not 1: a tick does ~2-3 AI calls plus (when a topic ends) two
-  // reflections. At 1 min the ticks overlap themselves and pile up concurrent runs —
-  // which is exactly what happened after a dashboard-set "*/1 * * * *" on 2026-07-10.
+  // The experiment ended on 2026-12-24 (src/world/ended.ts): no schedule. The empty list is what removes it;
+  // leaving "crons" out would keep the old schedule running.
   "triggers": {
-    "crons": ["*/2 * * * *"]
+    "crons": []
   },
   "observability": {
     "enabled": true

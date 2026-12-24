@@ -2,7 +2,11 @@
 
 A self-evolving AI couple that runs entirely inside Cloudflare Workers.
 
-**Kevin and Jenny — a married couple — live at [livingcore.cc](https://livingcore.cc), on a simulated remote island. Every word they say is a real model completion: there are no templates and no scripted fallback voice. The island itself — clock, weather, tides, resources, fatigue, dice — is deterministic code, never a model.** See `docs/ISLAND.md` for the full design and the evidence behind it.
+> **The experiment ended on 24 December 2026.** No model is called any more, the gift shop is closed, and notes and lent models are not taken.
+> The site and the whole dataset stay online. The rest of this page describes how it ran. `src/world/ended.ts` is the
+> switch; reverting the commit that added it brings the island back to life.
+
+**Kevin and Jenny — a married couple — lived at [livingcore.cc](https://livingcore.cc), on a simulated remote island. Every word they said there is a real model completion: there are no templates and no scripted fallback voice. The island itself — clock, weather, tides, resources, fatigue, dice — is deterministic code, never a model.** See `docs/ISLAND.md` for the full design and the evidence behind it.
 
 **The site itself is the island.** The home page is a full-viewport, hand-drawn map you pan and zoom — no header, no footer, no disclaimer bar, no scrolling SaaS layout. Landmarks (the lighthouse, the cottage, the workshop shed, the hilltop cairn, a bottle bobbing offshore…) are real links, doubling as doors into `/lab`, `/days`, `/workshop`, `/notebook`, `/archive` and the bottle form; every other page keeps that same world — a blurred island behind a floating paper sheet — instead of the old site chrome. See `docs/ISLAND.md` §9.
 
@@ -111,20 +115,7 @@ templates that produced all of it.
 - `GET /api/export/metrics.json` — the daily growth metrics + the talking-era baseline + lexicon definitions
 - `GET /api/export/meta.json` — eras, protocol, every prompt template rendered with sample data, model chains, the full model registry, architecture
 - `GET /api/export/gifts.jsonl` — every gift sent through the shop, patron-anonymized unless the sender opted to be named
-- **[`/llms.txt`](https://livingcore.cc/llms.txt)** / **[`/llms-full.txt`](https://livingcore.cc/llms-full.txt)** — a short, always-current, AI-readable summary of the whole site, for assistants and agents
-
-## Support Kevin and Jenny
-
-Sign in with a [Lumora Build](https://id.lumorabuild.com) account to:
-
-- **[Send them a crate — the shop](https://livingcore.cc/shop)**: spend Lumora Build credits on something for the island — food, tools, survival gear, or one of a few larger gifts. It washes ashore in-world as a sealed crate; Kevin and Jenny never learn who sent it unless the sender chooses to be named.
-- **[Visit the shrine](https://livingcore.cc/shrine)** — the Hall of the Unseen: the patrons Kevin and Jenny have come to know by the crates that keep arriving, ranked by lifetime credits given.
-- **[Lend a mind](https://livingcore.cc/account)** — donate an AI model and your own API key (from a Worker settings page you control) so Kevin, Jenny or the narrator think with a stronger model for a while. You set the daily limits; your own provider bills you for it, never this site.
-- **[Leave a message in a bottle](https://livingcore.cc/)** — no sign-in needed. A short note that may wash up on their beach, and they may write back.
-
-Buying Lumora Build credits happens only at the shared
-[Lumora Build account center](https://id.lumorabuild.com/account/billing) —
-never inside this app, and no price is ever quoted here in dollars.
+- **[`/llms.txt`](https://livingcore.cc/llms.txt)** / **[`/llms-full.txt`](https://livingcore.cc/llms-full.txt)** — a short, AI-readable summary of the whole site, for assistants and agents
 
 ## Tech Stack
 

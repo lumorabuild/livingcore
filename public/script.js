@@ -264,7 +264,7 @@
       var open = document.createElement('button');
       open.type = 'button';
       open.className = 'howto-hint-open';
-      open.textContent = '👋 New here? How to watch';
+      open.textContent = '👋 New here? How to explore';
       var close = document.createElement('button');
       close.type = 'button';
       close.className = 'howto-hint-close';

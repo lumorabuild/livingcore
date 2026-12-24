@@ -14,6 +14,7 @@
 
 import { COASTLINE, SAND_RIM, smoothClosedPath } from './island-map';
 import { loadWorld } from '../world/store';
+import { ENDED_ON } from '../world/ended';
 import type { Slot, WeatherKind } from '../world/types';
 
 export interface Tint { slot: Slot; weatherKind: WeatherKind }
@@ -45,9 +46,9 @@ export const MENU_LINKS: { href: string; label: string }[] = [
   { href: '/workshop', label: 'Things they made' },
   { href: '/notebook', label: "What they've learned" },
   { href: '/archive', label: 'The talking-era archive' },
-  { href: '/shop', label: 'Send them a crate — the shop' },
+  ...(ENDED_ON ? [] : [{ href: '/shop', label: 'Send them a crate — the shop' }]),
   { href: '/shrine', label: 'The shrine of the Unseen' },
-  { href: '/account', label: 'Your account — sign in, lend a mind' },
+  ...(ENDED_ON ? [] : [{ href: '/account', label: 'Your account — sign in, lend a mind' }]),
   { href: '/about', label: 'About this experiment' },
 ];
 
@@ -92,7 +93,7 @@ export function MenuDialog() {
 /**
  * The one line that replaces the old footer bar everywhere: the required
  * "a Lumora Build experiment" link (CLAUDE.md — keeps the network's link
- * graph) plus the "live experiment, what they say is their own" note that
+ * graph) plus the "finished experiment, what they said is their own" note that
  * used to live in the disclaimer bar. Never a bar of its own — a single
  * line at the end of a sheet, or inside the home page's info card.
  */
@@ -101,7 +102,7 @@ export function CreditLine() {
     <p class="credit-line">
       <a href="https://www.lumorabuild.com/" target="_blank" rel="noopener">a Lumora Build experiment</a>
       {' — '}
-      <span class="muted">live experiment: Kevin &amp; Jenny each think with a different language model — what they say is their own.</span>
+      <span class="muted">finished experiment: Kevin &amp; Jenny each thought with a different language model — what they said is their own.</span>
     </p>
   );
 }

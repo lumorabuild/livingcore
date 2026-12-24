@@ -184,7 +184,6 @@ export async function buildSitemapXml(db: D1Database, part: SitemapPart): Promis
     // `noindex` in BaseLayout — see ShopPage.tsx / ShrinePage.tsx). /account
     // deliberately never appears here: it renders a signed-in viewer's own
     // state and is `noindex` (AccountPage.tsx).
-    urlEntry(`${SITE}/shop`, siteUpdated, 'weekly', '0.5'),
     urlEntry(`${SITE}/shrine`, siteUpdated, 'daily', '0.5'),
   ];
 

@@ -26,6 +26,7 @@
 // the same SVG, request to request.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { ENDED_ON } from '../world/ended';
 import { safeJson } from './safe-json';
 import type { Activity, AgentId, LocationId } from '../world/types';
 import type { PublicAgent, PublicWorld } from '../world/tick';
@@ -242,7 +243,7 @@ export function buildLocationInfo(world: PublicWorld): Record<string, LocationIn
   if (out.garden) out.garden.extra = [{ href: '#projects-dialog', label: 'See the projects' }];
   // Patrons (spec §A2): the dock is where the supply boat and every crate
   // tie up — the natural place to point at the shop, never a second door.
-  if (out.dock) out.dock.extra = [{ href: '/shop', label: 'Send them a crate →' }];
+  if (out.dock && !ENDED_ON) out.dock.extra = [{ href: '/shop', label: 'Send them a crate →' }];
   // The lighthouse's card also carries the Lab's own headline numbers
   // (SPEC3: "the Lab strip numbers inside the lighthouse card") — appended
   // by HomePage.tsx, which is the only page that has computed them; this
@@ -1031,7 +1032,7 @@ export function IslandMap({ world }: { world: PublicWorld }) {
             <circle class="landmark-hit" cx={LOCATIONS.beach.x + 42} cy={LOCATIONS.beach.y - 8} r="20" fill="transparent" />
           </a>
         )}
-        <BottleProp />
+        {!ENDED_ON && <BottleProp />}
         {discovered.has('cave') && <CaveMouth />}
         {discovered.has('cave') && <PlainSpot landmarkKey="cave" label="The sea cave" cx={LOCATIONS.cave.x} cy={LOCATIONS.cave.y} hitR={26} />}
         {discovered.has('cove') && <PlainSpot landmarkKey="cove" label="Hidden cove" cx={835} cy={316} hitR={24} />}

@@ -1,5 +1,8 @@
 # Lumora Build integration — sign-in, credits, the encryption secret, and deploy order
 
+> **The experiment ended on 24 December 2026.** Sign-in still works, so patrons can see their gift history. Buying gifts and lending models
+> are refused in code (`src/world/ended.ts`).
+
 Living Core is one more app on the shared Lumora Build (LB) network: one
 login for every product, one wallet for credits. This doc is the checklist
 for registering it with `id` and deploying it — read this before touching

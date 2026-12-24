@@ -1241,7 +1241,7 @@ body.v-sheet { min-height: 100vh; min-height: 100dvh; }
   #zoom-in, #zoom-out { display: none; }
 }
 
-/* First-visit "How to watch" offer — a small chip, never a modal over the island. */
+/* First-visit "How to explore" offer — a small chip, never a modal over the island. */
 .howto-hint {
   position: fixed; z-index: 25; left: 50%; transform: translateX(-50%);
   top: 16px; display: flex; align-items: center; gap: 2px;

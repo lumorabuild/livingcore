@@ -15,6 +15,7 @@
 // reuses only classes that already exist (.wrap, .prose, .muted) plus a
 // little inline layout — no new stylesheet rules invented here.
 
+import { ENDED_LABEL, ENDED_ON } from '../../world/ended';
 import { BaseLayout } from '../BaseLayout';
 import type { Tint } from '../chrome';
 import type { Viewer } from '../../lb/auth';
@@ -63,7 +64,9 @@ export function AccountPage({ viewer, tint, loginHref, balance, patron, buyUrl, 
     return (
       <BaseLayout
         title="Your account — Living Core"
-        description="Sign in with your Lumora Build account to send Kevin and Jenny a crate, or lend them a stronger mind."
+        description={ENDED_ON
+          ? 'Sign in with your Lumora Build account to see the gifts you sent to Kevin and Jenny.'
+          : 'Sign in with your Lumora Build account to send Kevin and Jenny a crate, or lend them a stronger mind.'}
         tint={tint}
         noindex
       >
@@ -71,12 +74,15 @@ export function AccountPage({ viewer, tint, loginHref, balance, patron, buyUrl, 
           <h1>Your account</h1>
           {noticeLine}
           <article class="prose">
-            <p>
+            {ENDED_ON ? <p>
+              The experiment ended on {ENDED_LABEL}, so gifts and lent models are closed. Sign in with your Lumora
+              Build account to see the gifts you sent.
+            </p> : <p>
               Sign in with your Lumora Build account to send Kevin and Jenny a crate from{' '}
               <a href="/shop">the shop</a>, or to <strong>lend a mind</strong> — lend a public AI model and your own
               key so one of them can think a little sharper for a while, on your own terms. Nothing about the
               island changes just by looking; signing in only unlocks those two things.
-            </p>
+            </p>}
             {viewer.kind === 'unknown' && (
               <p style="border-left:3px solid var(--muted, #999);padding-left:.75em;">
                 Sign-in is briefly unavailable right now — try again in a moment.
@@ -108,7 +114,7 @@ export function AccountPage({ viewer, tint, loginHref, balance, patron, buyUrl, 
 
         {noticeLine}
 
-        <article class="prose">
+        {!ENDED_ON && <article class="prose">
           <h2>Credits</h2>
           {balance === null || balance === undefined ? (
             <p class="muted">Your balance is unavailable right now — try again shortly.</p>
@@ -121,7 +127,7 @@ export function AccountPage({ viewer, tint, loginHref, balance, patron, buyUrl, 
             <a href={buyUrl || '/auth/login'}>Buy more credits →</a>{' '}
             <span class="muted">(handled entirely by the Lumora Build account center — never here)</span>
           </p>
-        </article>
+        </article>}
 
         <article class="prose">
           <h2>Your patron name</h2>
@@ -174,7 +180,7 @@ export function AccountPage({ viewer, tint, loginHref, balance, patron, buyUrl, 
 
         <GiftHistorySection userId={viewer.userId} gifts={gifts} />
 
-        <article class="prose">
+        {!ENDED_ON && <article class="prose">
           <h2>Lend a mind</h2>
           {encryptionEnabled ? (
             <p class="muted">
@@ -189,7 +195,7 @@ export function AccountPage({ viewer, tint, loginHref, balance, patron, buyUrl, 
             </p>
           )}
           <DonationsSection userId={viewer.userId} enabled={!!encryptionEnabled} />
-        </article>
+        </article>}
       </div>
 
       <script src="/account-profile.js" defer></script>

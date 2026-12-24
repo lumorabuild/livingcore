@@ -11,6 +11,7 @@
 // only ever decides WHEN they visit, never what they feel there).
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { ENDED_LABEL, ENDED_ON } from '../../world/ended';
 import { BaseLayout } from '../BaseLayout';
 import type { Tint } from '../chrome';
 import type { PatronRank, DeliveredGift } from '../../world/gifts';
@@ -52,6 +53,8 @@ export function ShrinePage({ data }: { data: ShrinePageProps }) {
         ever washed ashore. Kevin and Jenny don't know who "the Unseen" are; what they've come to believe about the
         stones is entirely their own. Nothing here tells them what to feel, only what has arrived.
       </p>
+
+      {ENDED_ON && <p class="muted">The experiment ended on {ENDED_LABEL}. No more gifts can be sent.</p>}
 
       {patrons.length === 0 ? (
         <p class="muted">No one has sent a gift yet — the shrine hasn't been found.</p>
@@ -145,7 +148,7 @@ export function ShrinePage({ data }: { data: ShrinePageProps }) {
         <li>Kevin and Jenny never see a credit amount, a user id, or who is watching — only a crate and a name on its lid.</li>
         <li>Gifts are a donation to the experiment: not refundable once a crate is at sea, and never a countdown or a loot box.</li>
       </ul>
-      <p><a href="/shop">Send a crate →</a></p>
+      {!ENDED_ON && <p><a href="/shop">Send a crate →</a></p>}
     </BaseLayout>
   );
 }

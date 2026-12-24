@@ -18,6 +18,7 @@
 
 import { BaseLayout } from '../BaseLayout';
 import type { Tint } from '../chrome';
+import { ENDED_LABEL, ENDED_ON } from '../../world/ended';
 import type { Viewer } from '../../lb/auth';
 import { loginUrl, buyCreditsUrl } from '../../lb/auth';
 import type { PatronRow } from '../../lb/patrons';
@@ -34,6 +35,7 @@ export interface ShopPageProps {
 }
 
 const ERROR_MESSAGES: Record<string, string> = {
+  ended: 'The shop is closed. You were not charged.',
   signed_out: 'Sign in to send a gift.',
   not_found: "That isn't something the shop sells any more.",
   needs_confirm: 'Review the gift below before sending it.',
@@ -49,6 +51,25 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 export function ShopPage({ data }: { data: ShopPageProps }) {
   const { viewer, tint, balance, patron, confirmItemId, boughtItemId, errorReason } = data;
+  if (ENDED_ON) {
+    return (
+      <BaseLayout
+        tint={tint}
+        title="The shop is closed — Living Core"
+        description="Living Core ended on 24 December 2026, so its gift shop is closed. The island, its story and the open dataset stay online."
+        canonicalUrl="https://livingcore.cc/shop"
+      >
+        <p class="muted" style="margin:14px 0 0;"><a href="/">← Back to the island</a></p>
+        <h1>The shop is closed</h1>
+        <p>
+          The experiment ended on {ENDED_LABEL}, so nothing can be sent to Kevin and Jenny any more and no credits can
+          be spent here. Thank you to everyone who sent a crate.
+        </p>
+        <p><a href="/shrine">Who sent them gifts →</a></p>
+        <p><a href="/days">Read their days →</a></p>
+      </BaseLayout>
+    );
+  }
   const signedIn = viewer.kind === 'member';
   const confirmItem = confirmItemId ? CATALOG.find((i) => i.id === confirmItemId) : null;
   const boughtItem = boughtItemId ? CATALOG.find((i) => i.id === boughtItemId) : null;

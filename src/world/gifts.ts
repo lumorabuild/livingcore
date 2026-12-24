@@ -27,6 +27,7 @@
 // on every crate not yet delivered and on /shrine.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { ENDED_ON } from './ended';
 import type { AgentId, World } from './types';
 import { AGENT_IDS } from './types';
 import { CATALOG, findItem, type CatalogItem, type GiftEffect } from './catalog';
@@ -102,7 +103,7 @@ export type BuyResult =
   | { ok: true; giftId: string; item: CatalogItem }
   | {
       ok: false;
-      reason: 'signed_out' | 'not_found' | 'needs_confirm' | 'daily_cap' | 'cooldown' | 'insufficient' | 'not_sent' | 'pending' | 'unconfirmed' | 'refunded' | 'error';
+      reason: 'ended' | 'signed_out' | 'not_found' | 'needs_confirm' | 'daily_cap' | 'cooldown' | 'insufficient' | 'not_sent' | 'pending' | 'unconfirmed' | 'refunded' | 'error';
       message: string;
       item?: CatalogItem;
     };
@@ -185,6 +186,7 @@ export async function buyGift(
   confirm: boolean,
   intent: string | null
 ): Promise<BuyResult> {
+  if (ENDED_ON) return { ok: false, reason: 'ended', message: 'The experiment has ended and the shop is closed. You were not charged.' };
   if (viewer.kind !== 'member') {
     return { ok: false, reason: 'signed_out', message: 'Sign in with your Lumora Build account to send a gift.' };
   }

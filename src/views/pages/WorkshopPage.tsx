@@ -39,7 +39,7 @@ export function WorkshopPage({ data, tint }: { data: WorkshopPageData; tint?: Ti
     >
       <div class="wrap">
         <h1>Workshop</h1>
-        <p class="muted">{total} things made so far — sketches, letters, maps, poems.</p>
+        <p class="muted">{total} things they made — sketches, letters, maps, poems.</p>
 
         <div class="chip-row">
           <a class="chip" href="/workshop" aria-current={maker === null ? 'true' : undefined}>All</a>

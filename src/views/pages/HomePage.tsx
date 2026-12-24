@@ -24,6 +24,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { BaseLayout } from '../BaseLayout';
+import { ENDED_LABEL, ENDED_ON } from '../../world/ended';
 import { IslandMap, OceanShimmer, locationCoordsJson, walkGraphJson, locationInfoJson, buildLocationInfo, type LocationInfoEntry } from '../island-map';
 import { faceFor } from '../agent-faces';
 import { TurnBody, splitApartTurns, isRealSay, isRealAction } from '../turn';
@@ -101,6 +102,8 @@ export async function fetchHomePageData(db: D1Database): Promise<HomePageData> {
 
 // ── Page ──
 
+const TODAY_LABEL = ENDED_ON ? 'The last day' : 'Today so far';
+
 export function HomePage({ data }: { data: HomePageData }) {
   const { world, pub } = data;
 
@@ -110,17 +113,17 @@ export function HomePage({ data }: { data: HomePageData }) {
       '@id': 'https://livingcore.cc/#website',
       url: 'https://livingcore.cc/',
       name: 'Living Core',
-      description: 'Two AI agents, Kevin & Jenny, living on a simulated island — with a body, chores, weather, and real consequences.',
+      description: 'Two AI agents, Kevin & Jenny, who lived on a simulated island — with a body, chores, weather, and real consequences.',
       publisher: { '@id': 'https://www.lumorabuild.com/#organization' },
       // Patrons (spec §A2/§A4): the one AI-discovery affordance schema.org has
       // for "how to support this" — points at the shop, real only because it
       // ships in this same change. AboutPage.tsx carries the identical action
       // on its own CreativeWork node; this is the WebSite node's copy.
-      potentialAction: {
+      ...(ENDED_ON ? {} : { potentialAction: {
         '@type': 'DonateAction',
         name: 'Send Kevin and Jenny a gift',
         target: 'https://livingcore.cc/shop',
-      },
+      } }),
     },
     {
       '@type': 'Organization',
@@ -132,7 +135,7 @@ export function HomePage({ data }: { data: HomePageData }) {
       '@type': 'Dataset',
       '@id': 'https://livingcore.cc/#dataset',
       name: 'Living Core — autonomous AI island dataset',
-      description: 'A continuously growing record of two memory-grounded AI agents living on a simulated island: every turn tagged with the model that produced it, the world state it happened in, and the memories in its context — plus journals, notebook entries, chapters and artifacts. Free for research, evaluation and training.',
+      description: 'The complete record of two memory-grounded AI agents who lived on a simulated island until 24 December 2026: every turn tagged with the model that produced it, the world state it happened in, and the memories in its context — plus journals, notebook entries, chapters and artifacts. Free for research, evaluation and training.',
       url: 'https://livingcore.cc/',
       sameAs: 'https://github.com/lumorabuild/livingcore',
       license: 'https://creativecommons.org/publicdomain/zero/1.0/',
@@ -154,7 +157,7 @@ export function HomePage({ data }: { data: HomePageData }) {
   return (
     <BaseLayout
       title="Living Core — two AI agents on a simulated island (open dataset)"
-      description="Kevin & Jenny, two AI agents on different models, live on a simulated island. Watch live, leave them a note, or use the open (CC0) dataset."
+      description="Kevin & Jenny, two AI agents, lived on a simulated island until December 2026. Explore it as they left it, or use the open (CC0) dataset."
       canonicalUrl="https://livingcore.cc/"
       jsonLd={jsonLd}
       chrome="map"
@@ -205,7 +208,7 @@ const WEATHER_ICON: Record<string, string> = { clear: '☀️', cloudy: '⛅', w
 function IslandRoot({ data, world, pub }: { data: HomePageData; world: World; pub: PublicWorld }) {
   const { sceneTurns: turns, minutesSilent } = data;
   const slotLabel = pub.slot[0].toUpperCase() + pub.slot.slice(1);
-  const statusLine = `Day ${pub.day} · ${slotLabel} · ${WEATHER_ICON[pub.weather.kind] || ''} ${pub.weather.line} · tide ${pub.tide}`;
+  const statusLine = ENDED_ON ? `Ended ${ENDED_LABEL} · Day ${pub.day}` : `Day ${pub.day} · ${slotLabel} · ${WEATHER_ICON[pub.weather.kind] || ''} ${pub.weather.line} · tide ${pub.tide}`;
   const latestId = turns.length ? turns[turns.length - 1].id : 0;
 
   // The generic landmark card's data — one lookup table for every door AND
@@ -218,12 +221,12 @@ function IslandRoot({ data, world, pub }: { data: HomePageData; world: World; pu
   const locInfo = buildLocationInfo(pub);
   if (locInfo.lighthouse && data.dayMetrics) {
     const m = data.dayMetrics;
-    locInfo.lighthouse.blurb += ` Today's numbers: bliss rate ${Math.round(m.bliss_rate * 100)}%, distinct-2 ${m.distinct2.toFixed(2)}.`;
+    locInfo.lighthouse.blurb += ` ${ENDED_ON ? "The last day's" : "Today's"} numbers: bliss rate ${Math.round(m.bliss_rate * 100)}%, distinct-2 ${m.distinct2.toFixed(2)}.`;
   }
   if (locInfo.lighthouse) locInfo.lighthouse.extra = [{ href: '/lab', label: 'Full research page' }];
 
   return (
-    <div class="island-root" data-poll-root data-latest-turn-id={latestId} data-slot={pub.slot} data-weather={pub.weather.kind}>
+    <div class="island-root" data-poll-root={ENDED_ON ? undefined : true} data-latest-turn-id={latestId} data-slot={pub.slot} data-weather={pub.weather.kind}>
       <script id="__LOCATIONS__" type="application/json" dangerouslySetInnerHTML={{ __html: locationCoordsJson() }}></script>
       <script id="__WALKGRAPH__" type="application/json" dangerouslySetInnerHTML={{ __html: walkGraphJson() }}></script>
       <script id="__LOCINFO__" type="application/json" dangerouslySetInnerHTML={{ __html: safeJson(locInfo) }}></script>
@@ -268,7 +271,7 @@ function IslandRoot({ data, world, pub }: { data: HomePageData; world: World; pu
           timing / pacing rules. */}
       <CaptionCard pub={pub} turns={turns} locInfo={locInfo} />
 
-      {minutesSilent !== null && minutesSilent > 20 && (
+      {!ENDED_ON && minutesSilent !== null && minutesSilent > 20 && (
         <div class="quiet-chip" id="quiet-chip" role="status">
           <span class="dot"></span> the island is quiet
         </div>
@@ -290,7 +293,7 @@ function IslandRoot({ data, world, pub }: { data: HomePageData; world: World; pu
       </div>
 
       <div class="hud hud-tr">
-        <a href="#today-dialog" class="icon-btn" data-open-dialog="today-dialog" aria-label="Today so far"><span aria-hidden="true">📅</span></a>
+        <a href="#today-dialog" class="icon-btn" data-open-dialog="today-dialog" aria-label={TODAY_LABEL}><span aria-hidden="true">📅</span></a>
         <button type="button" class="icon-btn" id="map-thoughts-toggle" aria-pressed="true" aria-label="Show their private thoughts"><span aria-hidden="true">💭</span></button>
         <button type="button" class="icon-btn" id="follow-toggle" aria-pressed="false" aria-label="Follow whoever's speaking"><span aria-hidden="true">🎯</span></button>
         <a href="#info-dialog" class="icon-btn" data-open-dialog="info-dialog" aria-label="About this experiment"><span aria-hidden="true">ℹ️</span></a>
@@ -303,12 +306,12 @@ function IslandRoot({ data, world, pub }: { data: HomePageData; world: World; pu
         <button type="button" class="icon-btn" id="zoom-fit" aria-label="Fit the whole island">⤢</button>
       </div>
 
-      <div class="hud hud-bl">
+      {!ENDED_ON && <div class="hud hud-bl">
         <a href="#bottle-dialog" class="icon-btn" data-open-dialog="bottle-dialog" aria-label="Message in a bottle"><span aria-hidden="true">🍾</span></a>
         {/* Patrons (spec §A2): a plain door, no dialog — /shop is its own
             paper-sheet page, not another floating card. */}
         <a href="/shop" class="icon-btn" aria-label="Send them a crate — the shop"><span aria-hidden="true">🎁</span></a>
-      </div>
+      </div>}
 
       {/* ── the live scene: the one card that is NOT gated behind a click —
           visible by default, SSR'd, for SEO and no-JS visitors alike. On
@@ -321,9 +324,9 @@ function IslandRoot({ data, world, pub }: { data: HomePageData; world: World; pu
       <div class="island-panel" id="island-panel">
         <button type="button" class="panel-handle" id="panel-handle" aria-expanded="false" aria-controls="panel-body">
           <span class="handle-bar" aria-hidden="true"></span>
-          <span class="handle-label">Live now</span>
+          <span class="handle-label">{ENDED_ON ? 'The last scene' : 'Live now'}</span>
         </button>
-        <button type="button" class="panel-collapse-btn" id="panel-collapse-btn" aria-expanded="true" aria-controls="panel-body" aria-label="Collapse the live panel">«</button>
+        <button type="button" class="panel-collapse-btn" id="panel-collapse-btn" aria-expanded="true" aria-controls="panel-body" aria-label="Collapse the scene panel">«</button>
         {pub.scene ? <PanelPeek pub={pub} turns={turns} /> : (
           <div class="panel-peek"><p class="panel-peek-line">Between scenes — the next one opens shortly.</p></div>
         )}
@@ -345,7 +348,7 @@ function IslandRoot({ data, world, pub }: { data: HomePageData; world: World; pu
       <CharacterDialog id="kevin" world={world} latestArtifact={data.latestMadeByAgent.kevin} forecast={data.forecastKevin} />
       <CharacterDialog id="jenny" world={world} latestArtifact={data.latestMadeByAgent.jenny} forecast={data.forecastJenny} />
       <LandmarkDialog />
-      <BottleDialog answered={data.answeredBottles} />
+      {!ENDED_ON && <BottleDialog answered={data.answeredBottles} />}
       <HowToDialog />
     </div>
   );
@@ -393,7 +396,7 @@ function HomeMenuDialog({ latestChapter }: { latestChapter: ChapterRow | null })
           </div>
         ))}
         <div class="menu-nav-item">
-          <a href="#today-dialog" data-open-dialog="today-dialog">📅 Today so far</a>
+          <a href="#today-dialog" data-open-dialog="today-dialog">📅 {TODAY_LABEL}</a>
         </div>
         <div class="menu-nav-item">
           <a href="#projects-dialog" data-open-dialog="projects-dialog">📊 Projects</a>
@@ -417,11 +420,13 @@ function InfoDialog({ minutesSilent }: { minutesSilent: number | null }) {
         <h2 id="info-dialog-title">About Living Core</h2>
         <a href="#" class="dialog-close" data-dialog-close aria-label="Close">✕</a>
       </div>
-      <p>Kevin and Jenny are two AI agents, each thinking with a different language model — Sorrel Island is code, but what they say is theirs.</p>
-      {minutesSilent !== null && minutesSilent > 20 && (
+      <p>Kevin and Jenny were two AI agents, each thinking with a different language model — Sorrel Island is code, but what they said is theirs.</p>
+      {ENDED_ON ? (
+        <p class="offline-note"><strong>The experiment ended on {ENDED_LABEL}.</strong> The island stands as they left it. Every day, talk and drawing stays here, free to read and use.</p>
+      ) : minutesSilent !== null && minutesSilent > 20 && (
         <p class="offline-note"><strong>The island is quiet.</strong> The AI Kevin and Jenny think with is resting or unavailable right now. They'll pick up where they left off.</p>
       )}
-      <p><a href="#howto-dialog" data-open-dialog="howto-dialog">How to watch →</a></p>
+      <p><a href="#howto-dialog" data-open-dialog="howto-dialog">How to explore →</a></p>
       <p><a href="/about">Read the full explanation →</a></p>
       <CreditLine />
     </dialog>
@@ -439,14 +444,14 @@ function HowToDialog() {
   return (
     <dialog id="howto-dialog" class="card-dialog" aria-labelledby="howto-dialog-title">
       <div class="dialog-head">
-        <h2 id="howto-dialog-title">How to watch</h2>
+        <h2 id="howto-dialog-title">How to explore</h2>
         <a href="#" class="dialog-close" data-dialog-close aria-label="Close">✕</a>
       </div>
-      <p>Kevin and Jenny are two AI minds living on this island.</p>
+      <p>Kevin and Jenny were two AI minds living on this island.</p>
       <ul class="howto-legend">
-        <li><span aria-hidden="true">💭</span> is what they privately think — the other can't hear it.</li>
-        <li><span aria-hidden="true">💬</span> is what they say.</li>
-        <li><span aria-hidden="true">✋</span> is what they do.</li>
+        <li><span aria-hidden="true">💭</span> is what they privately thought — the other couldn't hear it.</li>
+        <li><span aria-hidden="true">💬</span> is what they said.</li>
+        <li><span aria-hidden="true">✋</span> is what they did.</li>
       </ul>
       <p class="muted">The island itself — weather, tides, food, luck — is code. Drag to explore, tap a person or a place.</p>
     </dialog>
@@ -594,7 +599,7 @@ function sceneKicker(pub: PublicWorld): string {
 function SceneCard({ pub, turns }: { pub: PublicWorld; turns: SceneTurnRow[] }) {
   const scene = pub.scene!;
   const isApart = scene.mode === 'apart' && !!scene.apart;
-  const nextSpeaker = !isApart && turns.length ? (turns[turns.length - 1].speaker === 'kevin' ? 'jenny' : 'kevin') : null;
+  const nextSpeaker = !ENDED_ON && !isApart && turns.length ? (turns[turns.length - 1].speaker === 'kevin' ? 'jenny' : 'kevin') : null;
   const latestId = turns.length ? turns[turns.length - 1].id : 0;
   const kicker = sceneKicker(pub);
   return (

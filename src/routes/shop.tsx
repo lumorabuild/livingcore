@@ -28,6 +28,7 @@ import { buyGift, exportGifts, recentDeliveries, topPatrons, type BuyResult } fr
 // copy of the same query here would drift the moment either table's shape
 // changes under it.
 import { publicDonors } from '../world/donations';
+import { ENDED_ON } from '../world/ended';
 import { ShopPage } from '../views/pages/ShopPage';
 import { ShrinePage, type ShrineScene } from '../views/pages/ShrinePage';
 
@@ -104,7 +105,7 @@ export function registerShopRoutes(app: Hono<any>): void {
         blurb: i.blurb, effect_line: i.effectLine, needs_confirm: i.credits >= 500,
       })),
     }));
-    return c.json({ categories, total: CATALOG.length }, 200, cacheHeaders(CACHE.DERIVED_JSON));
+    return c.json({ closed_on: ENDED_ON, categories, total: CATALOG.length }, 200, cacheHeaders(CACHE.DERIVED_JSON));
   });
 
   // ── POST /api/shop/buy — the one money-moving route in this file ──

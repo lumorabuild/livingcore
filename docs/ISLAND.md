@@ -1,5 +1,8 @@
 # The island era — design, evidence, and rules
 
+> **The experiment ended on 24 December 2026.** `src/world/ended.ts` stops the tick, the shop, the inbox and lent models; the cron list in
+> `wrangler.jsonc` is empty and `ISLAND_DAILY_USD` is "0". The rest of this document describes the island as it ran.
+
 This document explains what changed at protocol `island-1`, why, and exactly
 what the two rules are that keep it honest: the world is code, and nothing is
 shown as Kevin's or Jenny's words unless a model produced it.

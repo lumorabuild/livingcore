@@ -23,6 +23,7 @@ import { ensureIslandSchema, getDailySpend, getGoneModels, getLastTurnAt, getRec
 import { CHAPTER_CHAIN, JENNY_CHAIN, KEVIN_CHAIN, NARRATOR_CHAIN } from './world/models';
 import { publicWorld, runTick } from './world/tick';
 import { reconcileGifts } from './world/gifts';
+import { ENDED_ON } from './world/ended';
 
 type Bindings = {
   DB: D1Database;
@@ -75,14 +76,15 @@ app.get('/health', async (c) => {
     const minutesSilent = lastTurnAt ? Math.round((Date.now() - Date.parse(lastTurnAt)) / 60000) : null;
 
     return c.json({
-      status: world ? 'alive' : 'not_started',
+      status: ENDED_ON ? 'ended' : world ? 'alive' : 'not_started',
+      ended_on: ENDED_ON,
       era: 'island',
       day: world?.day ?? null,
       slot: world?.slot ?? null,
       last_turn_at: lastTurnAt,
       minutes_silent: minutesSilent,
       // Why the island stands still although nothing is broken, or null (src/core/gateway.ts).
-      resting: byKey.resting || null,
+      resting: ENDED_ON ? null : byKey.resting || null,
       spent_usd_today: Math.round(spentUsd * 1e4) / 1e4,
       daily_usd: Number(c.env.ISLAND_DAILY_USD) || 0,
       last_error: byKey.last_error || null,
@@ -174,7 +176,7 @@ app.get('/api/poll', async (c) => {
       mode: t.mode,
     })),
     world: publicWorld(world),
-    status: 'alive',
+    status: ENDED_ON ? 'ended' : 'alive',
   });
 });
 
@@ -184,7 +186,7 @@ app.get('/api/world', async (c) => {
   if (!world) return c.json({ world: null, events: [], status: 'not_started' });
   const { getRecentEvents } = await import('./world/store');
   const events = await getRecentEvents(c.env.DB, 20);
-  return c.json({ world: publicWorld(world), events, status: 'alive' });
+  return c.json({ world: publicWorld(world), events, status: ENDED_ON ? 'ended' : 'alive' });
 });
 
 // ── SEO: robots, sitemap, favicon (must be before the catch-all redirect) ──

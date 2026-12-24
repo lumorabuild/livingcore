@@ -11,6 +11,8 @@
 // chores, and consequences neither agent controls).
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { ENDED_ON } from './ended';
+
 export interface Era {
   id: string;
   name: string;
@@ -65,7 +67,7 @@ export const ERAS: Era[] = [
     id: 'silence',
     name: 'Silence',
     from: '2026-08-26',
-    to: null,
+    to: '2026-09-25',
     summary: 'Both talking-era-II models were retired. Nothing was produced until the island era shipped.',
     models: 'none — both dead',
   },
@@ -73,7 +75,7 @@ export const ERAS: Era[] = [
     id: 'island',
     name: 'Island era',
     from: null,
-    to: null,
+    to: ENDED_ON,
     summary:
       'A body, a place, chores, weather, tides, skills, projects and real consequences — protocol island-1, then island-2 from 2026-09-26 (THOUGHT asked to be a sentence or two; island-1 thoughts averaged ~500 characters), then island-3, same day (patrons: LB sign-in, gifts delivered as crates washed ashore, the shrine, lend-a-mind — none of it changes what Kevin or Jenny say, only what the world hands them), then island-4 from 2026-12-22 (a prompt lists the 40 newest things and 20 latest finished projects instead of all of them; the models changed the same day). Segment on each turn\'s `protocol` field. ' +
       "`from` is read at runtime from system_state['island_started_at'] (src/world/store.ts's loadWorld/initWorld), " +
@@ -81,7 +83,7 @@ export const ERAS: Era[] = [
     models:
       'to 2026-12-06: free NVIDIA-hosted models (Kevin nvidia/nemotron-3-ultra-550b-a55b, Jenny google/gemma-4-31b-it, ' +
       'both often poolside/laguna-xs-2.1) — 2026-12-06 to 2026-12-22: silent, the free tier refused the key — ' +
-      'from 2026-12-22: Kevin claude-haiku-5-5, Jenny qwen3.6-flash. Now in src/world/models.ts: KEVIN_CHAIN / JENNY_CHAIN (dialogue) · NARRATOR_CHAIN (adjudication) · CHAPTER_CHAIN (the daily chapter)',
+      'from 2026-12-22: Kevin claude-haiku-5-5, Jenny qwen3.6-flash. The last chains are in src/world/models.ts: KEVIN_CHAIN / JENNY_CHAIN (dialogue) · NARRATOR_CHAIN (adjudication) · CHAPTER_CHAIN (the daily chapter)',
   },
 ];
 

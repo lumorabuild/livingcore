@@ -24,6 +24,7 @@
 // engine's). migrations/0011_donations.sql mirrors it for a fresh local D1.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { ENDED_ON } from './ended';
 import type { AgentId } from './types';
 import type { LbEnv } from '../lb/env';
 import { getPatron, patronLabel } from '../lb/patrons';
@@ -318,6 +319,7 @@ export async function addDonation(
     callsPerDay?: number; tokensPerDay?: number; consentVersion: string;
   }
 ): Promise<{ ok: true; donation: PublicDonationRow } | { ok: false; error: string }> {
+  if (ENDED_ON) return { ok: false, error: 'ended' };
   if (!env.LIVINGCORE_ENCRYPTION_KEY) return { ok: false, error: 'disabled' };
   const db = env.DB;
   await ensureDonationsSchema(db);

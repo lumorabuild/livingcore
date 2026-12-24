@@ -29,6 +29,7 @@ import { deliverGift } from './gifts';
 // provenance line below) — the chain-selection itself lives entirely inside
 // agent.ts/narrator.ts, which already receive this same `env`.
 import { donationLabel } from './donations';
+import { ENDED_ON } from './ended';
 
 export interface IslandEnv {
   DB: D1Database;
@@ -458,6 +459,7 @@ async function maybeRefreshRadioCache(db: D1Database): Promise<void> {
 // ── runTick ──
 
 export async function runTick(env: IslandEnv): Promise<TickResult> {
+  if (ENDED_ON) return { outcome: 'ended', calls: 0, turns: 0, day: 0, slot: 'dawn', scene: null };
   if (!env.AGENT_CORE) {
     try { await setSystemState(env.DB, 'last_error', 'AGENT_CORE is not bound'); } catch {}
     return { outcome: 'no_key', calls: 0, turns: 0, day: 0, slot: 'dawn', scene: null };

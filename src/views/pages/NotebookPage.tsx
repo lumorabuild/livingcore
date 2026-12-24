@@ -48,7 +48,7 @@ export function NotebookPage({ data, tint }: { data: NotebookPageData; tint?: Ti
     >
       <div class="wrap">
         <h1>Notebook</h1>
-        <p class="muted">{total} entries recorded so far — their shared, growing knowledge of the island.</p>
+        <p class="muted">{total} entries — their shared knowledge of the island.</p>
 
         {entries.length === 0 ? (
           <p class="empty-note">Nothing recorded yet.</p>

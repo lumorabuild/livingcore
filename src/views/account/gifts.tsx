@@ -3,6 +3,7 @@
 // A1's account.tsx fetches world/gifts.ts#giftHistory server-side (this page
 // is NO_STORE, so per-viewer SSR is fine — src/cache.ts's rule) and passes the
 // rows in; this component only ever renders what it's given.
+import { ENDED_ON } from '../../world/ended';
 import type { GiftHistoryEntry, GiftStatus } from '../../world/gifts';
 
 const STATUS_LABEL: Record<GiftStatus, string> = {
@@ -21,7 +22,7 @@ export function GiftHistorySection({ userId: _userId, gifts }: { userId: string;
     <section id="gift-history">
       <h2 style="font-size:1.05rem;">Gifts you've sent</h2>
       {rows.length === 0 ? (
-        <p class="muted">Nothing yet — <a href="/shop">send them a crate</a>.</p>
+        <p class="muted">{ENDED_ON ? 'None.' : <>Nothing yet — <a href="/shop">send them a crate</a>.</>}</p>
       ) : (
         <div class="timeline">
           {rows.map((g) => (

@@ -10,6 +10,7 @@
 // inside the normal per-tick budget. /api/stats no longer computes coherence
 // (that scoring belonged to the deleted packet-coherence engine). The three
 // /export/* routes moved to src/routes/exports.ts, mounted at /api/export.
+import { ENDED_ON } from '../world/ended';
 import { Hono } from 'hono';
 import { CACHE, cacheHeaders } from '../cache';
 import { cors } from 'hono/cors';
@@ -140,6 +141,7 @@ api.get('/packets/:id', async (c) => {
 // washes it ashore inside a scene, on its own schedule and budget.
 
 api.post('/inbox', async (c) => {
+  if (ENDED_ON) return c.json({ success: false, error: 'The experiment has ended, so notes are no longer collected.' }, 410);
   try {
     const body = await c.req.json<{ content: string; author?: string }>();
     if (!body.content || body.content.trim().length === 0) {
