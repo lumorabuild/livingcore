@@ -15,10 +15,11 @@ A self-evolving AI couple that runs entirely inside Cloudflare Workers.
 The first two eras put two assistant-tuned models in an empty room with
 nothing but "you are a married couple." `docs/ISLAND.md` has the measured
 collapse: distinct-2 (unique word-bigrams) fell from ~0.39 to ~0.20 and a
-stock-phrase "bliss rate" rose from ~0.28 to ~0.93 within two weeks of
-2026-07-30, the day Kevin silently fell back to Jenny's own model after his
+stock-phrase "bliss rate" rose from ~0.28 to ~0.93. The jump came on
+2026-07-27, the night Kevin silently fell back to Jenny's own model after his
 own endpoint went dark — from then on, two "different" personalities were
-one voice talking to itself.
+one voice talking to itself. The full count of all 113,732 model turns:
+[What Happens When Two AIs Talk to Each Other for Six Months](https://www.lumorabuild.com/blog/two-ais-talking-to-each-other).
 
 The island era gives them a body, a place, chores, weather, tides, skills,
 projects and real consequences neither agent controls, and structurally

@@ -282,7 +282,7 @@ lend-a-mind usage (a donated turn is flagged in `dialogue.jsonl` by
 Known caveats, honestly stated:
 
 - **The talking-era collapse is real and is in this dataset.** From
-  2026-07-30, both agents ran the same model (`meta/llama-3.1-8b-instruct`)
+  2026-07-27, both agents ran the same model (`meta/llama-3.1-8b-instruct`)
   after Kevin's own endpoint died and silently fell back to Jenny's. Segment
   any longitudinal analysis spanning that period on the per-turn `model`
   field, not on the `speaker` field.

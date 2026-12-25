@@ -80,7 +80,7 @@ export function LabPage({ data, tint }: { data: LabPageData; tint?: Tint }) {
 
         <div class="section">
           <div class="section-head"><h2>The talking-era collapse</h2></div>
-          <p class="muted" style="font-size:12.5px;">Measured from a {BASELINE_SAMPLE_SIZE.toLocaleString()}-turn sample of the archive, one point per week.</p>
+          <p class="muted" style="font-size:12.5px;">Measured from a {BASELINE_SAMPLE_SIZE.toLocaleString()}-turn sample of the archive, one point per week. We later counted every turn: <a href="https://www.lumorabuild.com/blog/two-ais-talking-to-each-other">what happened on 27 July</a>.</p>
           <div class="chart-block">
             <h3>distinct-2 (unique word bigrams / total)</h3>
             <LineChart

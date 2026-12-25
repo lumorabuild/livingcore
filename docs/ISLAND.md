@@ -32,12 +32,15 @@ for how repetitive the language has become. `bliss rate` is the share of
 lines hitting a small lexicon of stock affection-and-gratitude phrases
 (`src/world/metrics.ts#BLISS_LEXICON`, published in full in
 `/api/export/metrics.json`). The two moved in lock-step and the break point
-is exact: on **2026-07-30 Kevin silently fell back to Jenny's own model**
+is exact: on **2026-07-27 Kevin silently fell back to Jenny's own model**
 (`meta/llama-3.1-8b-instruct`) after his own endpoint stopped answering, and
 from that point on both agents were, in effect, one voice talking to itself.
-distinct-2 fell from ~0.39 to ~0.20 and bliss rate rose from ~0.28 to ~0.93
-within two weeks, and never recovered before both models were retired
-(2026-08-26, the start of the "silence" era — see `ERAS` in `eras.ts`). The
+distinct-2 fell from ~0.39 to ~0.20 and bliss rate rose from ~0.28 to ~0.93,
+and never recovered before both models were retired (2026-08-26, the start of
+the "silence" era — see `ERAS` in `eras.ts`). Every turn was counted on
+2026-12-25: the jump came in one night, from 55% of turns to 90%
+([the article](https://www.lumorabuild.com/blog/two-ais-talking-to-each-other)). This file said 30 July
+until then, the start of that week's sample. The
 four most repeated phrases across the whole 3,300-turn sample
 (`TOP_TALKING_ERA_PHRASES`) were "feeling a sense of" (23% of all turns), "my
 voice filled with" (15%), "voice barely above a whisper" (12%) and "the world

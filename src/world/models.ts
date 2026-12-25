@@ -4,7 +4,7 @@
 // Kevin and Jenny run on DIFFERENT MODEL FAMILIES and share no model at all, not
 // even a last resort: that is what stops one outage turning them into the same
 // voice. That monoculture is exactly what happened in the talking era from
-// 2026-07-30 (src/world/eras.ts and the baseline table there). If Jenny's model is
+// 2026-07-27 (src/world/eras.ts and the baseline table there). If Jenny's model is
 // down she is silent; Kevin's never answers for her.
 //
 // Until 2026-12-06 these were NVIDIA's free models (src/core/nvidia.ts); since

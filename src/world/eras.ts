@@ -4,8 +4,10 @@
 // The island era exists BECAUSE of what's in TALKING_ERA_BASELINE below: two
 // assistant-tuned models given a body-less "you are a married couple" prompt
 // converged on agreeable warmth, and once Kevin silently fell back to Jenny's
-// model (2026-07-30) that convergence became literal — one voice, not two.
-// distinct2 fell 0.39 → 0.21 and bliss_rate rose 0.28 → 0.93 in two weeks.
+// model (2026-07-27) that convergence became literal — one voice, not two.
+// distinct2 fell 0.39 → 0.21 and bliss_rate rose 0.28 → 0.93 in the weekly sample.
+// Every turn counted (2026-12-25): it was a step in one night, not a slope —
+// https://www.lumorabuild.com/blog/two-ais-talking-to-each-other
 // See src/world/bio.ts's header and src/world/models.ts's chain comment for
 // what the island era does differently (four separate model chains, a body,
 // chores, and consequences neither agent controls).
@@ -55,13 +57,13 @@ export const ERAS: Era[] = [
     from: '2026-07-17',
     to: '2026-08-26',
     summary:
-      "A new pair, then a collapse: from 2026-07-30 Kevin silently fell back to Jenny's own model, so both agents " +
-      'ran the SAME model. bliss_rate rose from ~0.28 to ~0.93 and distinct2 fell from ~0.39 to ~0.21 within two ' +
-      "weeks (TALKING_ERA_BASELINE below). This monoculture is exactly what the island era's four separate model " +
+      "A new pair, then a collapse: from 2026-07-27 Kevin silently fell back to Jenny's own model, so both agents " +
+      'ran the SAME model. In the weekly sample bliss_rate rose from ~0.28 in June to ~0.93 and distinct2 fell from ' +
+      "~0.39 to ~0.21 (TALKING_ERA_BASELINE below); counted turn by turn, the jump came in one night. This monoculture is exactly what the island era's four separate model " +
       'chains (src/world/models.ts) exist to make structurally impossible.',
     models:
-      'to 2026-07-30: Kevin mistralai/mistral-small-4-119b-2603, Jenny meta/llama-3.1-8b-instruct — ' +
-      'from 2026-07-30: BOTH on meta/llama-3.1-8b-instruct',
+      'to 2026-07-26: Kevin mistralai/mistral-small-4-119b-2603, Jenny meta/llama-3.1-8b-instruct — ' +
+      'from 2026-07-27: BOTH on meta/llama-3.1-8b-instruct',
   },
   {
     id: 'silence',

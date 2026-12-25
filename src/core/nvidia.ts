@@ -118,7 +118,7 @@ export const NVIDIA_MODELS: Record<string, NvidiaModelInfo> = {
     goodTemp: 0.8,
     maxTokens: 1024,
     status: 'unavailable',
-    notes: 'Was Jenny\'s talking-era model. From 2026-07-30 Kevin silently fell back to THIS ' +
+    notes: 'Was Jenny\'s talking-era model. From 2026-07-27 Kevin silently fell back to THIS ' +
       'model too (both agents on one model), which is what the talking-era collapse charts on ' +
       '/lab show — see src/world/eras.ts. 404s on this key as of 2026-09-25. Do not use.',
   },
